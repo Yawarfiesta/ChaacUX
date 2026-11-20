@@ -1,6 +1,6 @@
 # ChaacUX
 
-## Xibalba for Ghostty
+## Xibalba v0.1 for Ghostty
 
 [`themes/palette.toml`](themes/palette.toml) defines the shared ChaacUX colors.
 [`config/ghostty/Xibalba`](config/ghostty/Xibalba) maps those colors to Ghostty
