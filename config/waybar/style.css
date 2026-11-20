@@ -1,0 +1,86 @@
+@import url("palette.css");
+
+window#waybar {
+  background-color: @obsidian;
+  color: @limestone;
+  font-family: sans-serif;
+  font-size: 13px;
+}
+
+.modules-left,
+.modules-center,
+.modules-right {
+  border: 1px solid @bronze;
+  margin: 3px 6px;
+}
+
+.modules-center {
+  background-color: @slate;
+}
+
+#window {
+  padding: 0 12px;
+}
+
+#workspaces button {
+  background: none;
+  border: 0;
+  border-right: 1px solid @slate;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  color: @limestone;
+  min-width: 24px;
+  padding: 0 3px;
+  text-shadow: none;
+}
+
+#workspaces button:last-child {
+  border-right: 0;
+}
+
+#workspaces button:hover,
+#workspaces button:focus {
+  background-color: @slate;
+}
+
+#workspaces button.active {
+  border-bottom-color: @jade;
+  color: @jade;
+}
+
+#workspaces button.focused {
+  background-color: @slate;
+  font-weight: bold;
+}
+
+#workspaces button.urgent {
+  border-bottom-color: @copper;
+  color: @copper;
+}
+
+#idle_inhibitor,
+#pulseaudio,
+#network,
+#cpu,
+#memory,
+#temperature,
+#clock,
+#tray {
+  padding: 0 7px;
+}
+
+#clock,
+#tray {
+  border-left: 1px solid @slate;
+}
+
+#clock {
+  font-weight: bold;
+}
+
+#idle_inhibitor.activated,
+#network.disconnected,
+#temperature.critical {
+  color: @copper;
+}

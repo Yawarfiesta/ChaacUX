@@ -1,0 +1,9 @@
+/* Mirror the authoritative colors in themes/palette.toml. */
+@define-color obsidian #111619;
+@define-color slate #243238;
+@define-color jade #4FAE91;
+@define-color copper #C48B59;
+@define-color limestone #E5DDC9;
+
+/* Waybar compartment divider. */
+@define-color bronze #8D6948;
