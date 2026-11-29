@@ -1,0 +1,226 @@
+"""Unit and config validation tests for ChaacUX Three Realms wallpaper watcher."""
+
+from pathlib import Path
+import shutil
+import subprocess as sp
+import tempfile
+import unittest
+
+from PIL import Image
+
+import preview_realms
+import three_realms
+
+HERE = Path(__file__).resolve().parent
+
+
+def _write_test_pack(pack_dir: Path) -> None:
+    colors = {
+        "celestial": (60, 120, 180),
+        "terrestrial": (79, 174, 145),
+        "xibalba": (140, 60, 40),
+    }
+    for realm, color in colors.items():
+        realm_dir = pack_dir / realm
+        realm_dir.mkdir(parents=True, exist_ok=True)
+        Image.new("RGB", (300, 100), color).save(realm_dir / "composite.png")
+
+
+class ConfigAndFramingTests(unittest.TestCase):
+    def test_load_config_resolves_default_realms_with_pack_override(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pack = Path(tmp) / "pack"
+            _write_test_pack(pack)
+            cfg = three_realms.load_config(
+                config_path=three_realms.DEFAULT_CONFIG,
+                pack_override=pack,
+            )
+            self.assertEqual(cfg.framing, "fit")
+            self.assertEqual(cfg.canvas_size, (1920, 1080))
+            self.assertEqual(cfg.canvas_color, "#111619")
+            self.assertEqual(cfg.workspace_realms, {1: "celestial", 2: "terrestrial", 3: "xibalba"})
+            for realm in ("celestial", "terrestrial", "xibalba"):
+                self.assertEqual(cfg.realm_sources[realm], (pack / realm / "composite.png").resolve())
+
+    def test_load_config_raises_on_missing_artwork(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pack = Path(tmp) / "empty-pack"
+            pack.mkdir()
+            with self.assertRaises(FileNotFoundError):
+                three_realms.load_config(
+                    config_path=three_realms.DEFAULT_CONFIG,
+                    pack_override=pack,
+                )
+
+    def test_load_config_rejects_invalid_workspace_and_framing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pack = Path(tmp) / "pack"
+            _write_test_pack(pack)
+            bad_cfg = Path(tmp) / "bad.toml"
+            bad_cfg.write_text(
+                f'[general]\npack_dir = "{pack}"\n'
+                '[workspaces]\n0 = "celestial"\n'
+                '[realms.celestial]\nimage = "celestial/composite.png"\n',
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                three_realms.load_config(config_path=bad_cfg)
+            with self.assertRaises(ValueError):
+                three_realms.load_config(
+                    config_path=three_realms.DEFAULT_CONFIG,
+                    pack_override=pack,
+                    framing_override="stretch",
+                )
+
+    def test_prepare_image_fit_centers_on_obsidian_and_reuses_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pack = Path(tmp) / "pack"
+            cache = Path(tmp) / "cache"
+            _write_test_pack(pack)
+            source = pack / "terrestrial" / "composite.png"
+
+            first = three_realms.prepare_image(
+                "terrestrial", source, "fit", (192, 108), "#111619", cache
+            )
+            self.assertTrue(first.is_file())
+            first_mtime = first.stat().st_mtime_ns
+            with Image.open(first) as im:
+                self.assertEqual(im.size, (192, 108))
+                self.assertEqual(im.mode, "RGB")
+                # Top bar should be obsidian (#111619 = 17, 22, 25); center should be jade.
+                self.assertEqual(im.getpixel((96, 5)), (17, 22, 25))
+                self.assertEqual(im.getpixel((96, 54)), (79, 174, 145))
+
+            second = three_realms.prepare_image(
+                "terrestrial", source, "fit", (192, 108), "#111619", cache
+            )
+            self.assertEqual(first, second)
+            self.assertEqual(second.stat().st_mtime_ns, first_mtime)
+
+    def test_prepare_image_native_returns_source_directly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pack = Path(tmp) / "pack"
+            cache = Path(tmp) / "cache"
+            _write_test_pack(pack)
+            source = pack / "xibalba" / "composite.png"
+            out = three_realms.prepare_image(
+                "xibalba", source, "native", (1920, 1080), "#111619", cache
+            )
+            self.assertEqual(out, source)
+            self.assertFalse(cache.exists())
+
+
+class TransitionPlannerTests(unittest.TestCase):
+    def test_workspace_transitions_and_restore_on_unmapped_workspace(self):
+        ws_images = {
+            1: Path("/img/celestial.png"),
+            2: Path("/img/terrestrial.png"),
+            3: Path("/img/xibalba.png"),
+        }
+        active: dict[str, Path] = {}
+
+        # Workspace 1 -> set Celestial
+        restore, to_set = three_realms.plan_transitions(
+            active,
+            [{"output": "HDMI-A-1", "idx": 1, "is_active": True}],
+            ws_images,
+        )
+        self.assertEqual(restore, [])
+        self.assertEqual(to_set, [("HDMI-A-1", ws_images[1])])
+        active["HDMI-A-1"] = ws_images[1]
+
+        # Same workspace again -> no-op
+        restore, to_set = three_realms.plan_transitions(
+            active,
+            [{"output": "HDMI-A-1", "idx": 1, "is_active": True}],
+            ws_images,
+        )
+        self.assertEqual(restore, [])
+        self.assertEqual(to_set, [])
+
+        # Switch to workspace 3 -> set Xibalba
+        restore, to_set = three_realms.plan_transitions(
+            active,
+            [
+                {"output": "HDMI-A-1", "idx": 1, "is_active": False},
+                {"output": "HDMI-A-1", "idx": 3, "is_active": True},
+            ],
+            ws_images,
+        )
+        self.assertEqual(restore, [])
+        self.assertEqual(to_set, [("HDMI-A-1", ws_images[3])])
+        active["HDMI-A-1"] = ws_images[3]
+
+        # Switch to workspace 4 -> restore saved wallpaper
+        restore, to_set = three_realms.plan_transitions(
+            active,
+            [{"output": "HDMI-A-1", "idx": 4, "is_active": True}],
+            ws_images,
+        )
+        self.assertEqual(restore, ["HDMI-A-1"])
+        self.assertEqual(to_set, [])
+
+    def test_multi_output_and_output_filter(self):
+        ws_images = {1: Path("/img/celestial.png"), 2: Path("/img/terrestrial.png")}
+        active = {"DP-1": ws_images[2]}
+        workspaces = [
+            {"output": "HDMI-A-1", "idx": 1, "is_active": True},
+            {"output": "DP-1", "idx": 4, "is_active": True},
+        ]
+        restore, to_set = three_realms.plan_transitions(active, workspaces, ws_images)
+        self.assertEqual(restore, ["DP-1"])
+        self.assertEqual(to_set, [("HDMI-A-1", ws_images[1])])
+
+        # Filtered to HDMI-A-1 only ignores DP-1
+        restore_f, to_set_f = three_realms.plan_transitions(
+            active, workspaces, ws_images, outputs_filter={"HDMI-A-1"}
+        )
+        self.assertEqual(restore_f, [])
+        self.assertEqual(to_set_f, [("HDMI-A-1", ws_images[1])])
+
+
+class ValidationTests(unittest.TestCase):
+    def test_preview_kdl_validates(self):
+        if shutil.which("niri") is None:
+            self.skipTest("niri not installed")
+        result = sp.run(
+            ["niri", "validate", "-c", str(preview_realms.PREVIEW_KDL)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_reduced_motion_parra_toml_validates(self):
+        parra = three_realms.find_parra()
+        if not Path(parra).is_file():
+            self.skipTest("parra not installed")
+        result = sp.run(
+            [
+                parra,
+                "daemon",
+                "--backend",
+                "niri",
+                "--config",
+                str(preview_realms.REDUCED_MOTION_TOML),
+                "--check",
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_resolve_parra_config_defaults_to_reduced_motion(self):
+        self.assertEqual(
+            preview_realms.resolve_parra_config(),
+            preview_realms.REDUCED_MOTION_TOML,
+        )
+        self.assertEqual(
+            preview_realms.resolve_parra_config(reduced_motion=True),
+            preview_realms.REDUCED_MOTION_TOML,
+        )
+        live = preview_realms.resolve_parra_config(reduced_motion=False)
+        self.assertNotEqual(live, preview_realms.REDUCED_MOTION_TOML)
+
+
+if __name__ == "__main__":
+    unittest.main()

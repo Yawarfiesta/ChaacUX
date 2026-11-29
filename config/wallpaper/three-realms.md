@@ -1,0 +1,100 @@
+# Three Realms workspace wallpapers
+
+`three_realms.py` maps Niri’s displayed workspace indices **1**, **2**, and
+**3** to local **Celestial**, **Terrestrial**, and **Xibalba** wallpapers using
+temporary Parra 0.2.1 overrides (`parra set --no-save --output`). Leaving the
+mapped workspaces (for example, workspace 4+) or stopping the watcher restores
+each output’s recorded Parra wallpaper (`parra restore --output`).
+
+The Overview backdrop remains separate (`swaybg` placed inside Niri’s backdrop
+via `layer-rule`), and Niri layout changes stay separate from wallpaper
+switching.
+
+## Artwork and provenance policy
+
+[`three_realms.toml`](three_realms.toml) defaults to the local pack under
+`~/Downloads/ChaacUX-Three-Realms/` (`celestial/composite.png`,
+`terrestrial/composite.png`, `xibalba/composite.png`). Original artwork stays
+local and is never committed to this repository; the local pack’s `README.txt`
+does not declare redistribution terms, so treat the images as local-only assets.
+
+You can point any realm at a different local image (for example, files under
+`~/.config/niri/assets/`) by copying `three_realms.toml` outside the repository
+and passing `--config PATH` or setting `CHAACUX_REALMS_CONFIG`, or override the
+pack folder with `--pack PATH` / `CHAACUX_REALMS_PACK`.
+
+## Framing and Parra motion
+
+- **`fit` (default):** Scales each 3:1 panorama (`2172×724`) to fit inside a
+  `1920×1080` obsidian (`#111619`) canvas without clipping either end, caching
+  the prepared PNGs atomically under `${XDG_CACHE_HOME:-~/.cache}/chaacux/realms/`.
+- **`native`:** Passes each source image directly to Parra so Parra covers the
+  full output height and pans horizontally across the panorama.
+- **Motion and blur:** [`parra-reduced-motion.toml`](parra-reduced-motion.toml)
+  is the chosen Three Realms Parra profile (disabling vertical/horizontal
+  parallax shift and setting `crop-ratio = 1.0`, while keeping Parra’s default
+  non-empty workspace blur and Overview clear behavior). In live use, Parra
+  continues to use `~/.config/parra/niri.toml` unless you explicitly adopt
+  `parra-reduced-motion.toml`.
+
+## Nested preview (safe, isolated)
+
+From the repository root, inside a graphical session:
+
+```sh
+# Validate config and local artwork paths without touching Parra
+python3 -B config/wallpaper/three_realms.py --check
+
+# Preview with reduced motion (default) and fit framing
+python3 -B config/wallpaper/preview_realms.py
+
+# Compare with your live ~/.config/parra/niri.toml motion/blur config
+python3 -B config/wallpaper/preview_realms.py --live-motion
+
+# Compare native cover framing
+python3 -B config/wallpaper/preview_realms.py --framing native --live-motion
+```
+
+Inside the nested Niri window, use **Alt+1** (Celestial), **Alt+2**
+(Terrestrial), **Alt+3** (Xibalba), **Alt+4** (Fallback — verifies
+`parra restore` back to a saved obsidian image), and **Alt+Up/Down**. Close the
+window or press **Alt+Shift+Q** to exit. The preview uses a private Parra
+socket, state, and cache and never modifies the live session, live Parra state,
+or `earth_realm.py`.
+
+## Automated tests
+
+```sh
+python3 -B -m unittest discover -s config/wallpaper -v
+```
+
+## Live activation and rollback (opt-in)
+
+Do **not** run `three_realms.py` and `earth_realm.py` on the same display at
+the same time (`three_realms.py` refuses to start if `earth_realm.py` holds its
+runtime lock).
+
+To switch from `earth_realm.py` to `three_realms.py` after verifying the nested
+preview:
+
+1. Back up `~/.config/niri/config.kdl` first.
+2. Replace only the `earth_realm.py` `spawn-at-startup` entry with:
+
+   ```kdl
+   spawn-at-startup "/usr/bin/python3" "-B" "/absolute/path/to/chaacux/config/wallpaper/three_realms.py"
+   ```
+
+3. Validate before activating: `niri validate -c ~/.config/niri/config.kdl`.
+4. To switch the running session without logging out, stop `earth_realm.py`
+   (`TERM`) so it restores its override, then launch `three_realms.py` via
+   `niri msg action spawn -- /usr/bin/python3 -B /absolute/path/to/chaacux/config/wallpaper/three_realms.py`.
+5. Optional reduced motion live: back up `~/.config/parra/niri.toml` before
+   replacing it with `config/wallpaper/parra-reduced-motion.toml`, validate with
+   `parra daemon --backend niri --config ~/.config/parra/niri.toml --check`, and
+   run `parra reload`.
+
+**Rollback:** Restore the backed-up `~/.config/niri/config.kdl` (and
+`~/.config/parra/niri.toml` if changed), validate with `niri validate -c`, send
+`TERM` to `three_realms.py` (which automatically restores all overridden
+outputs; if interrupted abruptly, run `parra restore --output HDMI-A-1`), and
+optionally restart `earth_realm.py`.

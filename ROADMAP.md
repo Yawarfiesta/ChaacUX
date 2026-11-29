@@ -10,14 +10,18 @@ toolchain and checks. A checked-in configuration is not proof that it is active.
 | Area | Status |
 | --- | --- |
 | Terminal | The [Xibalba theme and isolated Ghostty preview](README.md#xibalba-v01-for-ghostty) and [Niri shortcut](config/niri/terminal.kdl) are checked in. Chaac Assist records a config check and a preview smoke test, not a normal work trial. |
-| Bar | [Waybar v0.1](config/waybar/README.md) includes the Tzolk’in indicator, glyph assets, and GTK inset. Live acceptance is in progress. |
-| Wallpaper | The [Earth watcher](config/wallpaper/earth-realm.md) follows Niri workspace index 2 and temporarily overrides Parra per output. It does not assign wallpaper to the other realms. The [Three Realms browser preview and still-image baker](components/realm-preview/README.md) are prototypes, not live integrations. |
+| Bar | [Waybar v0.1](config/waybar/README.md) integrates the Tzolk’in indicator and GTK inset, [Diagnostics and Bluetooth dropdowns](components/diagnostics/README.md), and the far-left copper **Power menu** (inert preview + live confirmed actions). Live acceptance of workspace-switch/long-title legibility, fresh login, and rollback remains open. |
+| Wallpaper | The [Earth watcher](config/wallpaper/earth-realm.md) follows Niri workspace index 2 and temporarily overrides Parra per output (active in the live session alongside a separate `swaybg` Overview backdrop). The [Three Realms preview tools](components/realm-preview/README.md) (`preview.py`, `bake.py`, and nested `adjacent.py`) and the [Three Realms workspace watcher & nested preview](config/wallpaper/three-realms.md) (`three_realms.py`, `three_realms.toml`, `parra-reduced-motion.toml`, `preview_realms.py`) are checked in and validated; live activation is gated behind nested preview review and explicit approval. |
+| Layout | The [Niri column separation preview](config/niri/README.md) (`column-gutters.kdl`, `columns-preview.sh`) is checked in as an isolated nested comparison, separate from wallpaper switching. |
 
-On 24 November 2026, Chaac Assist recorded one ChaacUX Waybar running at the
-top of the Niri session, with the stock bar stopped. The active Niri config
-and its rollback copy passed syntax checks. A fresh login and rollback were
-not tested in that observation. The repository’s Niri candidate is not the
-active user config.
+On 29 November 2026, the live Niri session was observed running one ChaacUX
+Waybar at the top of the screen (with `power_panel.py`, `bluetooth_panel.py`,
+and `panel.py` servers active), `earth_realm.py`, `parra daemon` (0.2.1,
+`heaven.jpg` saved default), and `swaybg` (`terrestrial/composite.png` in
+Overview). The active `~/.config/niri/config.kdl`, its rollback backup
+(`config.kdl.pre-chaacux-waybar.y1n9ny4t`), and the repository’s
+`niri-config.candidate.kdl` all passed `niri validate -c`. Fresh login and
+rollback were not tested.
 
 ## Next: accept Waybar and Tzolk’in
 
@@ -25,31 +29,41 @@ Use the current **top** bar and confirm what's running before testing. The
 older `docs/plans/waybar-tzolkin-preview.md` describes a bottom-bar preview
 alongside the stock bar; don't start a second bar to recreate that setup.
 
-- [ ] Switch workspaces and focus a window with a long title. Check that the
-  focused workspace, status controls, calendar name, and glyph stay legible.
-- [x] Hover for the tooltip and open the calendar inset. Check that its date
-  and sign match the bar. Click again to focus the same inset; dismiss it with
-  **Escape** and confirm the bar remains usable.
-- [x] Run `python3 -B -m unittest discover -s components/tzolkin -v` from the
+- [ ] **Not tested (live visual):** Switch workspaces and focus a window with a
+  long title. Check that the focused workspace, Power menu, status controls,
+  Bluetooth, Diagnostics, calendar name, and glyph stay legible.
+- [x] **Pass (live):** Hover for the tooltip and open the calendar inset. Check
+  that its date and sign match the bar. Click again to focus the same inset;
+  dismiss it with **Escape** and confirm the bar remains usable.
+- [x] **Pass (checkout, re-verified 29 Nov 2026):** Run
+  `python3 -B -m unittest discover -s components/tzolkin -v` and
+  `python3 -B -m unittest discover -s components/diagnostics -v` from the
   checkout root. Review the candidate configuration, runtime dependencies,
   glyph assets and credits together. Keep the unresolved Imix provenance
   question visible in the decision.
-- [ ] With separate approval, verify that a fresh Niri login starts exactly
-  one intended bar. Verify rollback separately: back up the effective Niri
-  config, validate the known-good rollback config before applying it, and
-  confirm the stock bar returns and the session is usable. Preserve the GNOME
-  fallback.
+- [ ] **Not tested (separate approval required):** Verify that a fresh Niri
+  login starts exactly one intended bar. Verify rollback separately: back up
+  the effective Niri config, validate the known-good rollback config before
+  applying it, and confirm the stock bar returns and the session is usable.
+  Preserve the GNOME fallback.
 
-**Live result:** The user confirmed that hover, click, visual legibility,
-and Escape worked. The live check also confirmed that the inset matched the
-bar date and that a second launch focused the same inset. The specific
-workspace-switch and long-title scenario was not reported separately.
-Fresh login and rollback remain untested.
+**Live result:** Hover, click, visual legibility, and Escape passed for the
+Tzolk’in inset (inset matched bar date; second launch focused the same inset).
+Single top ChaacUX Waybar instance confirmed running on 29 November 2026 with
+no stock Waybar running. Workspace-switch + long-title legibility, fresh login,
+and rollback remain **not tested**.
 
-**Checkout result:** Nine calendar tests passed. The Waybar JSON and Niri
-candidate validated, the popup's GTK dependencies loaded, and all 20 glyph
-asset sets and original SVG checksums were verified. Imix font provenance
-remains unresolved.
+**Checkout result (29 Nov 2026):**
+- **Pass:** 9/9 `components/tzolkin` tests and 16/16 `components/diagnostics`
+  tests (including Bluetooth, Diagnostics metrics, and Power menu safety).
+- **Pass:** `config/waybar/config.json` and `components/diagnostics/waybar.json`
+  parsed cleanly; live `~/.config/niri/config.kdl`, rollback backup, and
+  `niri-config.candidate.kdl` passed `niri validate -c`.
+- **Pass:** GTK 3, `GtkLayerShell-0.1`, and `Rsvg` dependencies imported
+  cleanly, and all 20 Tzolk’in original SVG SHA-256 checksums matched
+  `manifest.json`.
+- **Open item:** Imix predecessor font provenance remains unresolved (see
+  `components/tzolkin/glyphs/README.md`).
 
 Record **pass**, **fail**, or **not tested** for each check. Fix observed
 failures before accepting the candidate. Record what can ship separately from
@@ -65,33 +79,55 @@ than substituting a Git checkout.
 
 ## After acceptance
 
-1. **Diagnostics dropdown:** Press the **Diagnostics** control in the top
-   bar to open a contrasting dropdown beneath it. While open, the control
-   takes on the dropdown’s shade so it reads as a folder tab attached to the
-   panel. Press it again or use **Escape** to close.
-   - Show current CPU usage, GPU usage, and RAM usage, each with a graph
-     covering the last 20 minutes on a shared time axis.
-   - Use one lightweight sampler while the preview is running. Show partial
-     history as it fills in and mark missing readings as gaps, not zeroes.
-   - This replaces the earlier one-hour CPU/RAM/temperature concept in
-     `docs/ideas.md`.
-2. **Power menu:** Put a solid copper button with a dark power icon at the
-   far left of Waybar, before the workspaces. Give it an accessible
-   **Power menu** label. Opening it shows **Lock**, **Log out**,
-   **Restart**, and **Shut down** without performing an action.
-   - Confirm Log out, Restart, and Shut down individually. Escape or
-     **Cancel** must dismiss the confirmation without doing anything.
-   - Preview the menu with inert actions before connecting it to the
-     session. Keep the existing idle inhibitor separate.
-3. **Three Realms:** Confirm the Earth override and restore behavior first.
-   Then assess artwork availability and reuse terms, confirm reduced-motion
-   behavior, and agree on how the other realms should interact with Parra
-   before attempting a live integration.
-   - Treat Wacah Chan as an optional realm theme pack, not a workstation
-     installer. Preview named palettes and Waybar styles from explicit paths
-     before considering workspace-driven switching. Keep Ghostty and the
-     current Waybar configuration as the baseline; launcher and notification
-     themes apply only to tools the user already runs.
-   - Keep Niri layout changes separate from wallpaper switching. Validate
-     candidate configs outside the live config tree and require explicit
-     approval, a backup, and a rollback path before activation.
+1. **Diagnostics dropdown (and Bluetooth tab) — implemented & integrated:**
+   Checked in under [`components/diagnostics/`](components/diagnostics/README.md)
+   and wired into [`config/waybar/config.json`](config/waybar/config.json).
+   - **Diagnostics** opens beneath the tab with folder-tab shading, 20-minute
+     in-memory CPU/GPU/RAM graphs on a shared time axis, partial-history
+     fill-in, and gaps for missing readings (replacing the earlier 1-hour
+     concept in `docs/ideas.md`).
+   - **Bluetooth** lists paired BlueZ devices (read-only) with connection and
+     optional battery percentage; opening either tab closes the other.
+   - 16/16 unit tests in `components/diagnostics` pass; nested preview
+     available via `sh components/diagnostics/preview.sh [--live-layout]`.
+2. **Power menu — implemented & integrated:**
+   Checked in under [`components/diagnostics/power_panel.py`](components/diagnostics/power_panel.py)
+   and [`power_actions.py`](components/diagnostics/power_actions.py), and wired
+   into the far left of [`config/waybar/config.json`](config/waybar/config.json).
+   - Solid copper button with accessible **Power menu** label; shows **Lock**,
+     **Log out**, **Restart**, and **Shut down** without performing an action.
+   - Log out, Restart, and Shut down require individual confirmation with
+     **Cancel** focused and **Escape** dismissal; nested preview stays inert
+     even in `--live-layout` mode; idle inhibitor remains separate.
+3. **Three Realms — watcher & nested preview ready; live activation gated:**
+   - **Baseline Earth check (not tested live yet):** Confirm `earth_realm.py`
+     override and restore on workspace 2 vs workspace 1 via `parra state`.
+   - **Artwork & provenance policy:** Local artwork under
+     `~/Downloads/ChaacUX-Three-Realms/` (and `~/.config/niri/assets/`) stays
+     outside Git; `README.txt` declares no redistribution license, so assets
+     remain local-only and configurable via `three_realms.toml` / CLI / env.
+   - **Parra & reduced motion (decided 29 Nov 2026):** [`three_realms.py`](config/wallpaper/three_realms.py)
+     maps workspaces 1–3 (`celestial`, `terrestrial`, `xibalba`) via temporary
+     `parra set --no-save --output` overrides and restores on workspace 4+ and
+     exit. After side-by-side nested preview comparison (`fit` + live motion,
+     `fit` + reduced motion, and `native` + live motion), **`fit` framing with
+     [`parra-reduced-motion.toml`](config/wallpaper/parra-reduced-motion.toml)**
+     (`vertical = "none"`, `horizontal = "none"`, `crop-ratio = 1.0`) was chosen
+     as the preferred Three Realms presentation.
+   - **Nested previews:** `python3 -B config/wallpaper/preview_realms.py`
+     defaults to `fit` + reduced motion (`--live-motion` and `--framing native`
+     remain available for comparison); `python3 -B components/realm-preview/adjacent.py`
+     compares the 3 baked Earth frames. Live activation in
+     `~/.config/niri/config.kdl` (and optional `~/.config/parra/niri.toml`
+     update) remains gated behind explicit approval, backup, and rollback.
+   - **Optional future pack — Wacah Chan:** Treat Wacah Chan as an optional
+     realm theme pack, not a workstation installer. Preview named palettes and
+     Waybar styles from explicit paths before considering workspace-driven
+     switching. Keep Ghostty and the current Waybar configuration as the
+     baseline; launcher (`fuzzel`) and notification (`mako`) themes apply only
+     to tools the user already runs.
+   - **Layout separation:** Keep Niri layout changes
+     ([`config/niri/column-gutters.kdl`](config/niri/column-gutters.kdl))
+     separate from wallpaper switching. Validate candidate configs outside the
+     live config tree and require explicit approval, a backup, and a rollback
+     path before activation.
