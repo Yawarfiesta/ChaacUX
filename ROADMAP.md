@@ -54,10 +54,16 @@ than substituting a Git checkout.
 
 ## After acceptance
 
-1. **Diagnostics:** Start with a clearer distinction between the control and
-   its CPU, RAM, and temperature readouts. Trial the proposed history HUD
-   only if the simpler drawer doesn't meet the need. Keep one bounded sampler
-   in the preview and show missing data as gaps.
+1. **Diagnostics dropdown:** Press the **Diagnostics** control in the top
+   bar to open a contrasting dropdown beneath it. While open, the control
+   takes on the dropdown’s shade so it reads as a folder tab attached to the
+   panel. Press it again or use **Escape** to close.
+   - Show current CPU usage, GPU usage, and RAM usage, each with a graph
+     covering the last 20 minutes on a shared time axis.
+   - Use one lightweight sampler while the preview is running. Show partial
+     history as it fills in and mark missing readings as gaps, not zeroes.
+   - This replaces the earlier one-hour CPU/RAM/temperature concept in
+     `docs/ideas.md`.
 2. **Three Realms:** Confirm the Earth override and restore behavior first.
    Then assess artwork availability and reuse terms, confirm reduced-motion
    behavior, and agree on how the other realms should interact with Parra
