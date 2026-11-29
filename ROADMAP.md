@@ -75,7 +75,15 @@ than substituting a Git checkout.
      history as it fills in and mark missing readings as gaps, not zeroes.
    - This replaces the earlier one-hour CPU/RAM/temperature concept in
      `docs/ideas.md`.
-2. **Three Realms:** Confirm the Earth override and restore behavior first.
+2. **Power menu:** Put a solid copper button with a dark power icon at the
+   far left of Waybar, before the workspaces. Give it an accessible
+   **Power menu** label. Opening it shows **Lock**, **Log out**,
+   **Restart**, and **Shut down** without performing an action.
+   - Confirm Log out, Restart, and Shut down individually. Escape or
+     **Cancel** must dismiss the confirmation without doing anything.
+   - Preview the menu with inert actions before connecting it to the
+     session. Keep the existing idle inhibitor separate.
+3. **Three Realms:** Confirm the Earth override and restore behavior first.
    Then assess artwork availability and reuse terms, confirm reduced-motion
    behavior, and agree on how the other realms should interact with Parra
    before attempting a live integration.

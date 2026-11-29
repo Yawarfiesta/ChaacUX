@@ -1,4 +1,4 @@
-# Three Realms parallax preview
+	# Three Realms parallax preview
 
 From the ChaacUX root, with Python 3.11 or later and the extracted artwork:
 
