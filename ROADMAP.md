@@ -1,0 +1,64 @@
+# ChaacUX roadmap
+
+ChaacUX owns the desktop components, themes, and preview and integration
+instructions. The sibling Chaac Assist workspace tracks workstation diagnosis,
+the observed setup, and recovery. Each development project owns its own
+toolchain and checks. A checked-in configuration is not proof that it is active.
+
+## Where we are
+
+| Area | Status |
+| --- | --- |
+| Terminal | The [Xibalba theme and isolated Ghostty preview](README.md#xibalba-v01-for-ghostty) and [Niri shortcut](config/niri/terminal.kdl) are checked in. Chaac Assist records a config check and a preview smoke test, not a normal work trial. |
+| Bar | [Waybar v0.1](config/waybar/README.md) is checked in. The Tzolk’in indicator, glyph assets, and GTK inset are working-tree changes and are not part of the committed baseline. |
+| Wallpaper | The [Earth watcher](config/wallpaper/earth-realm.md) is checked in. It follows Niri workspace index 2 and temporarily overrides Parra per output. It does not assign wallpaper to the other realms. The Three Realms browser preview and still-image baker are working-tree prototypes, not live integrations. |
+
+On 24 November 2026, Chaac Assist recorded one ChaacUX Waybar running at the
+top of the Niri session, with the stock bar stopped. The active Niri config
+and its rollback copy passed syntax checks. A fresh login and rollback were
+not tested in that observation. The repository’s Niri candidate is not the
+active user config.
+
+## Next: accept Waybar and Tzolk’in
+
+Use the current **top** bar and confirm what's running before testing. The
+older `docs/plans/waybar-tzolkin-preview.md` describes a bottom-bar preview
+alongside the stock bar; don't start a second bar to recreate that setup.
+
+- [ ] Switch workspaces and focus a window with a long title. Check that the
+  focused workspace, status controls, calendar name, and glyph stay legible.
+- [ ] Hover for the tooltip and open the calendar inset. Check that its date
+  and sign match the bar. Click again to focus the same inset; dismiss it with
+  **Escape** and confirm the bar remains usable.
+- [ ] Run `python3 -B -m unittest discover -s components/tzolkin -v` from the
+  checkout root. Review the candidate configuration, runtime dependencies,
+  glyph assets and credits together. Keep the unresolved Imix provenance
+  question visible in the decision.
+- [ ] With separate approval, verify that a fresh Niri login starts exactly
+  one intended bar. Verify rollback separately: back up the effective Niri
+  config, validate the known-good rollback config before applying it, and
+  confirm the stock bar returns and the session is usable. Preserve the GNOME
+  fallback.
+
+Record **pass**, **fail**, or **not tested** for each check. Fix observed
+failures before accepting the candidate. Record what can ship separately from
+any decision to change live startup settings.
+
+## In parallel: finish the workstation rehearsal
+
+In Chaac Assist, use Xibalba for a normal work session and judge diffs, failed
+checks, selection, and keyboard focus. Record **keep**, **revise**, or **drop**.
+Separately, restore one already-backed-up, non-sensitive file to a scratch
+location and verify its contents. If no backup exists, record that gap rather
+than substituting a Git checkout.
+
+## After acceptance
+
+1. **Diagnostics:** Start with a clearer distinction between the control and
+   its CPU, RAM, and temperature readouts. Trial the proposed history HUD
+   only if the simpler drawer doesn't meet the need. Keep one bounded sampler
+   in the preview and show missing data as gaps.
+2. **Three Realms:** Confirm the Earth override and restore behavior first.
+   Then assess artwork availability and reuse terms, confirm reduced-motion
+   behavior, and agree on how the other realms should interact with Parra
+   before attempting a live integration.

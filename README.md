@@ -1,5 +1,10 @@
 # ChaacUX
 
+ChaacUX is a modular, Maya-inspired Wayland desktop, not a Linux distribution.
+Fedora and Niri are the reference setup; GNOME remains the fallback.
+
+See the [roadmap](ROADMAP.md) for the next milestone and what remains unverified.
+
 ## Xibalba v0.1 for Ghostty
 
 [`themes/palette.toml`](themes/palette.toml) defines the shared ChaacUX colors.
