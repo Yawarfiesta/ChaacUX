@@ -21,12 +21,12 @@ with connection status and battery percentage when BlueZ reports it.
 It updates while open. Opening either tab closes the other. The preview
 does not scan, pair, disconnect, or change Bluetooth settings.
 
-The copper **Power menu** tab is at the far left of the default preview.
+The copper **Power menu** tab is at the far left in both preview modes.
 **Lock**, **Log out**, **Restart**, and **Shut down** are all inert.
 The last three open individual confirmations, with focus on **Cancel**.
 **Cancel** or **Escape** returns to the menu without running anything.
 A second **Escape** closes the menu. Confirming an action only shows a
-preview message. The menu is not in the live-layout configuration.
+preview message, including in `--live-layout` mode.
 
 The sampler reads aggregate CPU and RAM utilization from Linux every five
 seconds. It queries GPU utilization for NVIDIA device index 0 with a

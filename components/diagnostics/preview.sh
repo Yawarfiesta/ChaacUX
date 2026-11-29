@@ -8,6 +8,7 @@ if [ -z "${WAYLAND_DISPLAY:-}" ] && [ -z "${DISPLAY:-}" ]; then
 fi
 
 export CHAACUX_DIAGNOSTICS_DIR="$here"
+export CHAACUX_POWER_PREVIEW=1
 CHAACUX_ROOT=$(CDPATH= cd -- "$here/../.." && pwd)
 export CHAACUX_ROOT
 case "${1:-}" in

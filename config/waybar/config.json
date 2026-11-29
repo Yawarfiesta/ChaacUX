@@ -5,7 +5,7 @@
   "exclusive": true,
   "height": 34,
   "fixed-center": true,
-  "modules-left": ["niri/workspaces"],
+  "modules-left": ["custom/power-menu", "niri/workspaces"],
   "modules-center": ["niri/window"],
   "modules-right": [
     "idle_inhibitor", "pulseaudio", "network", "tray",
@@ -13,6 +13,14 @@
   ],
   "niri/workspaces": {
     "format": "{index}"
+  },
+  "custom/power-menu": {
+    "exec": "exec /usr/bin/env CHAACUX_POWER_ACTIONS=live /usr/bin/python3 -B \"${CHAACUX_ROOT:-$HOME/Projects/chaacux}/components/diagnostics/power_panel.py\" --serve",
+    "on-click": "/usr/bin/python3 -B \"${CHAACUX_ROOT:-$HOME/Projects/chaacux}/components/diagnostics/power_panel.py\" --toggle",
+    "return-type": "json",
+    "restart-interval": 2,
+    "exec-on-event": false,
+    "tooltip": false
   },
   "niri/window": {
     "format": "{title}",

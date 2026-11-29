@@ -1,11 +1,13 @@
-"""Inert Power menu for the nested Waybar preview."""
+"""Waybar Power menu with real actions enabled only by the live config."""
 
+import os
 import sys
 
-from dropdown import Dropdown, Gdk, Gtk, GtkLayerShell
+from dropdown import Dropdown, Gdk, Gio, GLib, Gtk, GtkLayerShell
+from power_actions import COMMANDS, live_enabled, request_action
 
-ACTIONS = ("Lock", "Log out", "Restart", "Shut down")
 PREVIEW_NOTICE = "Preview only. No session actions are run."
+LIVE_NOTICE = "Log out, restart, and shut down require confirmation."
 
 
 class PowerMenu(Dropdown):
@@ -15,6 +17,8 @@ class PowerMenu(Dropdown):
                          edge=GtkLayerShell.Edge.LEFT, minimum_margin=7)
         self.tab_text = "⏻ Power menu"
         self.selected = None
+        self.pending = None
+        self.default_notice = LIVE_NOTICE if live_enabled(os.environ) else PREVIEW_NOTICE
 
     def build_content(self):
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -26,7 +30,7 @@ class PowerMenu(Dropdown):
         menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         self.pages.add_named(menu, "menu")
         self.actions = {}
-        for action in ACTIONS:
+        for action in COMMANDS:
             button = Gtk.Button(label=action)
             button.connect("clicked", self.request, action)
             menu.add(button)
@@ -46,7 +50,7 @@ class PowerMenu(Dropdown):
         controls.add(self.confirm_button)
         confirmation.add(controls)
 
-        self.notice = Gtk.Label(label=PREVIEW_NOTICE, xalign=0, wrap=True, max_width_chars=34)
+        self.notice = Gtk.Label(label=self.default_notice, xalign=0, wrap=True, max_width_chars=34)
         content.add(self.notice)
         return content
 
@@ -56,11 +60,14 @@ class PowerMenu(Dropdown):
         self.actions[focus].grab_focus()
 
     def on_open(self):
-        self.notice.set_text(PREVIEW_NOTICE)
+        if self.pending is None:
+            self.notice.set_text(self.default_notice)
         self.show_menu()
 
     def request(self, _button, action):
-        self.notice.set_text(PREVIEW_NOTICE)
+        if self.pending is not None:
+            return
+        self.notice.set_text(self.default_notice)
         if action == "Lock":
             self.finish(action)
             return
@@ -79,8 +86,39 @@ class PowerMenu(Dropdown):
             self.finish(self.selected)
 
     def finish(self, action):
-        self.notice.set_text(f"Preview only: {action} was not run.")
         self.show_menu(action)
+        try:
+            child = request_action(action, os.environ, self.spawn_action)
+        except GLib.Error:
+            self.notice.set_text(f"Could not start {action.lower()}.")
+            return
+        if child is None:
+            self.notice.set_text(f"Preview only: {action} was not run.")
+            return
+        self.pending = child
+        for button in self.actions.values():
+            button.set_sensitive(False)
+        self.notice.set_text(f"{action} requested.")
+        child.wait_check_async(None, self.action_finished, action)
+
+    @staticmethod
+    def spawn_action(argv):
+        return Gio.Subprocess.new(
+            argv, Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE,
+        )
+
+    def action_finished(self, child, result, action):
+        self.pending = None
+        for button in self.actions.values():
+            button.set_sensitive(True)
+        try:
+            child.wait_check_finish(result)
+        except GLib.Error:
+            self.notice.set_text(f"Could not {action.lower()}. Check permissions or blockers.")
+            self.actions[action].grab_focus()
+        else:
+            if self.panel.get_visible():
+                self.close_panel()
 
     def key_press(self, window, event):
         if event.keyval == Gdk.KEY_Escape and self.selected is not None:

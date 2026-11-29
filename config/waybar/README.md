@@ -22,6 +22,12 @@ shows idle inhibition, audio and microphone levels, network status, the tray,
 Bluetooth, Diagnostics, the Tzolk’in date, and the clock. Click the audio
 levels to open the installed `pavucontrol` mixer.
 
+The far-left **Power menu** locks with `swaylock`. Log out ends the current
+Niri session; Restart and Shut down request systemd’s normal power actions
+without overriding inhibitors. Each of those three requires its own
+confirmation, with **Cancel** focused by default. The nested preview never
+executes these actions. The idle inhibitor remains a separate control.
+
 **Diagnostics** shows CPU, GPU, and RAM usage with 20 minutes of in-memory
 history. **Bluetooth** lists paired devices and their connection and battery
 status without changing any devices. Click the tab again or press **Escape**

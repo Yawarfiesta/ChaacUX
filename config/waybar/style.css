@@ -19,9 +19,23 @@ window#waybar {
   background-color: alpha(@slate, 0.88);
 }
 
+.modules-left,
 .modules-right {
   margin-bottom: 0;
   border-bottom-width: 0;
+}
+
+#custom-power-menu {
+  background-color: @copper;
+  color: @obsidian;
+  font-weight: bold;
+  min-width: 100px;
+  min-height: 30px;
+}
+
+#custom-power-menu:hover,
+#custom-power-menu.open {
+  background-color: mix(@copper, @limestone, 0.18);
 }
 
 #window {
