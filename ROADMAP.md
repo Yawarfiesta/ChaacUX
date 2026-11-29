@@ -10,8 +10,8 @@ toolchain and checks. A checked-in configuration is not proof that it is active.
 | Area | Status |
 | --- | --- |
 | Terminal | The [Xibalba theme and isolated Ghostty preview](README.md#xibalba-v01-for-ghostty) and [Niri shortcut](config/niri/terminal.kdl) are checked in. Chaac Assist records a config check and a preview smoke test, not a normal work trial. |
-| Bar | [Waybar v0.1](config/waybar/README.md) is checked in. The Tzolk’in indicator, glyph assets, and GTK inset are working-tree changes and are not part of the committed baseline. |
-| Wallpaper | The [Earth watcher](config/wallpaper/earth-realm.md) is checked in. It follows Niri workspace index 2 and temporarily overrides Parra per output. It does not assign wallpaper to the other realms. The Three Realms browser preview and still-image baker are working-tree prototypes, not live integrations. |
+| Bar | [Waybar v0.1](config/waybar/README.md) includes the Tzolk’in indicator, glyph assets, and GTK inset. Live acceptance is in progress. |
+| Wallpaper | The [Earth watcher](config/wallpaper/earth-realm.md) follows Niri workspace index 2 and temporarily overrides Parra per output. It does not assign wallpaper to the other realms. The [Three Realms browser preview and still-image baker](components/realm-preview/README.md) are prototypes, not live integrations. |
 
 On 24 November 2026, Chaac Assist recorded one ChaacUX Waybar running at the
 top of the Niri session, with the stock bar stopped. The active Niri config
@@ -27,10 +27,10 @@ alongside the stock bar; don't start a second bar to recreate that setup.
 
 - [ ] Switch workspaces and focus a window with a long title. Check that the
   focused workspace, status controls, calendar name, and glyph stay legible.
-- [ ] Hover for the tooltip and open the calendar inset. Check that its date
+- [x] Hover for the tooltip and open the calendar inset. Check that its date
   and sign match the bar. Click again to focus the same inset; dismiss it with
   **Escape** and confirm the bar remains usable.
-- [ ] Run `python3 -B -m unittest discover -s components/tzolkin -v` from the
+- [x] Run `python3 -B -m unittest discover -s components/tzolkin -v` from the
   checkout root. Review the candidate configuration, runtime dependencies,
   glyph assets and credits together. Keep the unresolved Imix provenance
   question visible in the decision.
@@ -39,6 +39,17 @@ alongside the stock bar; don't start a second bar to recreate that setup.
   config, validate the known-good rollback config before applying it, and
   confirm the stock bar returns and the session is usable. Preserve the GNOME
   fallback.
+
+**Live result:** The user confirmed that hover, click, visual legibility,
+and Escape worked. The live check also confirmed that the inset matched the
+bar date and that a second launch focused the same inset. The specific
+workspace-switch and long-title scenario was not reported separately.
+Fresh login and rollback remain untested.
+
+**Checkout result:** Nine calendar tests passed. The Waybar JSON and Niri
+candidate validated, the popup's GTK dependencies loaded, and all 20 glyph
+asset sets and original SVG checksums were verified. Imix font provenance
+remains unresolved.
 
 Record **pass**, **fail**, or **not tested** for each check. Fix observed
 failures before accepting the candidate. Record what can ship separately from
@@ -68,3 +79,11 @@ than substituting a Git checkout.
    Then assess artwork availability and reuse terms, confirm reduced-motion
    behavior, and agree on how the other realms should interact with Parra
    before attempting a live integration.
+   - Treat Wacah Chan as an optional realm theme pack, not a workstation
+     installer. Preview named palettes and Waybar styles from explicit paths
+     before considering workspace-driven switching. Keep Ghostty and the
+     current Waybar configuration as the baseline; launcher and notification
+     themes apply only to tools the user already runs.
+   - Keep Niri layout changes separate from wallpaper switching. Validate
+     candidate configs outside the live config tree and require explicit
+     approval, a backup, and a rollback path before activation.

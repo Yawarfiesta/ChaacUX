@@ -1,15 +1,15 @@
 {
   "name": "chaacux",
   "layer": "top",
-  "position": "bottom",
-  "exclusive": false,
+  "position": "top",
+  "exclusive": true,
   "height": 34,
   "fixed-center": true,
   "modules-left": ["niri/workspaces"],
   "modules-center": ["niri/window"],
   "modules-right": [
-    "idle_inhibitor", "pulseaudio", "network", "cpu", "memory",
-    "temperature", "clock", "tray"
+    "idle_inhibitor", "pulseaudio", "network", "group/diagnostics",
+    "tray", "custom/tzolkin", "clock"
   ],
   "niri/workspaces": {
     "format": "{index}"
@@ -33,7 +33,8 @@
     "format-bluetooth": "BT {volume}% · {format_source}",
     "format-bluetooth-muted": "BT muted · {format_source}",
     "format-source": "Mic {volume}%",
-    "format-source-muted": "Mic muted"
+    "format-source-muted": "Mic muted",
+    "on-click": "pavucontrol"
   },
   "network": {
     "format-wifi": "Wi-Fi {signalStrength}%",
@@ -42,6 +43,18 @@
     "format-disconnected": "Offline",
     "format-alt": "{ifname}: {ipaddr}/{cidr}",
     "tooltip-format": "{ifname} via {gwaddr}"
+  },
+  "group/diagnostics": {
+    "orientation": "inherit",
+    "drawer": {
+      "click-to-reveal": true,
+      "transition-duration": 150
+    },
+    "modules": ["custom/diagnostics", "cpu", "memory", "temperature"]
+  },
+  "custom/diagnostics": {
+    "format": "Diagnostics",
+    "tooltip": false
   },
   "cpu": {
     "format": "CPU {usage}%",
@@ -55,6 +68,18 @@
     "input-filename": "temp1_input",
     "critical-threshold": 80,
     "format": "{temperatureC}°C"
+  },
+  "custom/tzolkin": {
+    "exec": "/usr/bin/python3 -B \"${CHAACUX_ROOT:-$HOME/Projects/chaacux}/components/tzolkin/waybar.py\"",
+    "interval": 30,
+    "hide-empty-text": true,
+    "return-type": "json",
+    "icon": true,
+    "swap-icon-label": true,
+    "icon-size": 24,
+    "icon-spacing": 4,
+    "on-click": "/usr/bin/python3 -B \"${CHAACUX_ROOT:-$HOME/Projects/chaacux}/components/tzolkin/popup.py\"",
+    "exec-on-event": false
   },
   "clock": {
     "format": "{:%H:%M}",

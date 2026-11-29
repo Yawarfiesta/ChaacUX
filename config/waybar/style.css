@@ -1,7 +1,7 @@
 @import url("palette.css");
 
 window#waybar {
-  background-color: @obsidian;
+  background-color: transparent;
   color: @limestone;
   font-family: sans-serif;
   font-size: 13px;
@@ -10,12 +10,13 @@ window#waybar {
 .modules-left,
 .modules-center,
 .modules-right {
+  background-color: alpha(@obsidian, 0.88);
   border: 1px solid @bronze;
   margin: 3px 6px;
 }
 
 .modules-center {
-  background-color: @slate;
+  background-color: alpha(@slate, 0.88);
 }
 
 #window {
@@ -62,12 +63,28 @@ window#waybar {
 #idle_inhibitor,
 #pulseaudio,
 #network,
+#custom-diagnostics,
 #cpu,
 #memory,
 #temperature,
 #clock,
 #tray {
   padding: 0 7px;
+}
+
+#custom-tzolkin {
+  border-left: 1px solid @bronze;
+  color: @jade;
+  padding: 0 7px;
+}
+
+#custom-tzolkin image {
+  background-color: transparent;
+  margin: 1px 0;
+}
+
+#custom-tzolkin.glyph-unavailable image {
+  opacity: 0;
 }
 
 #clock,
@@ -77,6 +94,37 @@ window#waybar {
 
 #clock {
   font-weight: bold;
+}
+
+/* GTK renders tray menus in a separate popup window. */
+menu {
+  background-color: @obsidian;
+  color: @limestone;
+  border: 1px solid @copper;
+  border-radius: 6px;
+  padding: 4px;
+}
+
+menu menuitem {
+  color: @limestone;
+  border-radius: 3px;
+  padding: 5px 10px;
+}
+
+menu menuitem:hover,
+menu menuitem:selected {
+  background-color: @slate;
+  color: @limestone;
+}
+
+menu menuitem:disabled {
+  color: mix(@limestone, @obsidian, 0.32);
+}
+
+menu separator {
+  background-color: @bronze;
+  min-height: 1px;
+  margin: 3px 5px;
 }
 
 #idle_inhibitor.activated,

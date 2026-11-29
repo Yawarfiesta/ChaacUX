@@ -1,22 +1,57 @@
 # Waybar v0.1
 
-From the repository root, run this in a terminal inside the Niri session:
+To start the bar manually in a Niri session where it is not already running,
+run this from the repository root:
 
 ```sh
-waybar -c "$PWD/config/waybar/config.json" -s "$PWD/config/waybar/style.css"
+CHAACUX_ROOT="$PWD" waybar -c "$PWD/config/waybar/config.json" -s "$PWD/config/waybar/style.css"
 ```
 
-The candidate opens along the bottom edge and reserves no screen space. The
-existing top bar stays in place. To revert the preview, press **Ctrl+C** in
-the terminal that launched it. Keep that terminal open so you can stop the
-preview process independently.
+The bar reserves space at the top of the screen. For persistent use, replace
+the plain `spawn-at-startup "waybar"` line in `~/.config/niri/config.kdl`
+with a single startup entry that uses the checkout’s absolute config and CSS
+paths. Set `CHAACUX_ROOT` to the absolute checkout path in that entry. Adding
+a second entry would start both bars. To stop a manually launched instance,
+close the calendar inset with **Escape** or **Close**, then press **Ctrl+C**
+in its launch terminal.
 
 Workspace cells show their Niri index. A jade underline marks the workspace
 visible on each output, and a slate fill with bold text marks the focused
 workspace. Long window titles are shortened in the center. The right group
-keeps idle inhibition, audio and microphone levels, network status, CPU,
-memory, CPU temperature, clock, and tray. Review idle inhibition and volume
-controls only when you intend to change those session settings.
+shows idle inhibition, audio and microphone levels, network status,
+Diagnostics, the tray, the Tzolk’in date, and the clock. Click **Diagnostics**
+to toggle CPU load, RAM use, and CPU temperature. Click the audio levels to
+open the installed `pavucontrol` mixer.
+
+The Tzolk’in indicator polls the [standalone calculator](../../components/tzolkin/README.md)
+every 30 seconds. The number, name, and 24 px day sign update together
+after Oslo midnight. The copper glyph has a transparent background.
+The tooltip shows the civil date, name convention,
+GMT correlation, and glyph credit. If the glyph is unavailable, the text
+stays visible. If the command fails, Waybar hides the indicator.
+Set `CHAACUX_ROOT` to the absolute checkout path when launching Waybar
+elsewhere. The default checkout path is `$HOME/Projects/chaacux`.
+
+The indicator uses Waybar 0.16.0’s embedded image support and the existing
+[glyph manifest and licensed previews](../../components/tzolkin/glyphs/README.md).
+The Imix predecessor’s unnamed font remains an open provenance question.
+
+Waybar 0.16.0 sends the custom module’s tooltip to GTK as Pango text
+markup. Its embedded image directive applies to the bar label. The
+existing tooltip stays text-only. Click the indicator to open a GTK 3
+inset with a 120 px copper sign. It renders the manifest’s original SVG
+at display scale with the bar’s copper color and can fall back to the
+existing copper PNG. On Niri the GTK 3 layer-shell inset opens below the bar
+at the upper right. The Fedora reference host already provides
+`gtk-layer-shell` with the `GtkLayerShell-0.1` typelib. Only 23–27 November
+2026 (Europe/Oslo) show the dated notes. The note links open John Montgomery’s
+day-sign catalog and the Komon Tohil K’iche’ day keepers’ own account of the
+Chol Q’ij, published by the Smithsonian National Museum of the American
+Indian. The modern ChaacUX invitation is text in the inset. Repeated clicks
+focus the same inset. Press
+**Escape** or select **Close** to dismiss it independently of Waybar.
+[Waybar custom module and tooltip implementation](https://github.com/Alexays/Waybar/blob/0.16.0/src/modules/custom.cpp)
+[Waybar label implementation](https://github.com/Alexays/Waybar/blob/0.16.0/src/ALabel.cpp)
 
 The Fedora reference host uses the `k10temp` CPU temperature sensor. The
 candidate omits battery and backlight indicators because the host exposes
@@ -26,6 +61,7 @@ Update [the shared palette](../../themes/palette.toml) first when changing color
 then sync [the GTK color definitions](palette.css). Layout and state styles
 live in [style.css](style.css).
 
-If the candidate is later adopted with approval, back up the effective Waybar
-configuration before changing it. Restore that backup and restart Waybar
-through its usual launch path to revert a persistent change.
+Before replacing the startup entry, back up the active Niri configuration and
+validate the edited file with `niri validate -c`. To revert, restore that
+backup, stop the ChaacUX instance, and launch plain `waybar` again or sign
+back in to Niri. The packaged Waybar defaults do not need to change.
