@@ -39,3 +39,30 @@ settings, including at center, so switching frames doesn't change the zoom.
 Use the pack's original `composite.png` files for full framing without
 overscan. The baker needs a new output directory and never changes the
 original artwork or the live wallpaper.
+
+## Adjacent workspaces in nested Niri
+
+With Niri, Parra 0.2.1, and `dbus-run-session` available:
+
+```sh
+python3 -B components/realm-preview/adjacent.py
+```
+
+Pass the baked-frame directory as the first argument if it is not
+`~/Downloads/ChaacUX-Three-Realms-Baked/`. Inside the preview, **Alt+1**,
+**Alt+2**, and **Alt+3** show the left, center, and right Earth frames on
+three named workspaces. **Alt+Up/Down** moves between adjacent workspaces.
+These are cuts between stills, not live layer animation. Parra's extra
+motion and zoom are turned off for this comparison.
+
+Close the window or press **Alt+Shift+Q** to exit. The preview uses a
+private Parra socket, state, and cache. It does not start a second live
+wallpaper controller, switch live workspaces, or change the Earth watcher.
+
+```sh
+python3 -B -m unittest discover -s components/realm-preview -v
+```
+
+For the multi-realm workspace watcher and its nested preview across Celestial,
+Terrestrial, Xibalba, and fallback restore, see
+[Three Realms](../../config/wallpaper/three-realms.md).
