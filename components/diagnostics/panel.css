@@ -25,3 +25,22 @@
 .bluetooth-connected {
   color: @jade;
 }
+
+.power-panel button {
+  background-color: @obsidian;
+  background-image: none;
+  border: 1px solid @bronze;
+  border-radius: 3px;
+  box-shadow: none;
+  color: @limestone;
+  text-shadow: none;
+}
+
+.power-panel button:hover,
+.power-panel button:focus {
+  border-color: @jade;
+}
+
+.power-question {
+  font-weight: bold;
+}

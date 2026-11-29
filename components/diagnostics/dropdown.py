@@ -20,12 +20,17 @@ DIAGNOSTICS_CENTER_FROM_RIGHT = 263
 
 
 class Dropdown(Gtk.Application):
-    def __init__(self, slug, title, center_from_right):
-        super().__init__(application_id=f"org.chaacux.Waybar{title}",
+    def __init__(self, slug, title, tab_center, *,
+                 edge=GtkLayerShell.Edge.RIGHT, minimum_margin=0):
+        app_name = "".join(word.capitalize() for word in slug.split("-"))
+        super().__init__(application_id=f"org.chaacux.Waybar{app_name}",
                          flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
         self.slug = slug
         self.title = title
-        self.center_from_right = center_from_right
+        self.tab_text = title
+        self.tab_center = tab_center
+        self.edge = edge
+        self.minimum_margin = minimum_margin
         self.panel = None
         self.pipe_watch = 0
         self.signal_watch = 0
@@ -81,7 +86,7 @@ class Dropdown(Gtk.Application):
 
     def publish(self, opened):
         try:
-            print(json.dumps({"text": self.title, "class": "open" if opened else "closed"}),
+            print(json.dumps({"text": self.tab_text, "class": "open" if opened else "closed"}),
                   flush=True)
         except BrokenPipeError:
             self.quit()
@@ -128,7 +133,7 @@ class Dropdown(Gtk.Application):
         GtkLayerShell.set_namespace(window, f"chaacux-{self.slug}-panel")
         GtkLayerShell.set_layer(window, GtkLayerShell.Layer.OVERLAY)
         GtkLayerShell.set_anchor(window, GtkLayerShell.Edge.TOP, True)
-        GtkLayerShell.set_anchor(window, GtkLayerShell.Edge.RIGHT, True)
+        GtkLayerShell.set_anchor(window, self.edge, True)
         # Zone zero starts below Waybar's reserved space.
         GtkLayerShell.set_exclusive_zone(window, 0)
         # Give Escape to the dropdown only while it is visible.
@@ -146,6 +151,6 @@ class Dropdown(Gtk.Application):
         window.add(content)
         content.show_all()
         width = content.get_preferred_width()[1]
-        GtkLayerShell.set_margin(window, GtkLayerShell.Edge.RIGHT,
-                                 max(0, self.center_from_right - width // 2))
+        GtkLayerShell.set_margin(window, self.edge,
+                                 max(self.minimum_margin, self.tab_center - width // 2))
         return window
