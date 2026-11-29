@@ -1,0 +1,27 @@
+@import url("../../config/waybar/palette.css");
+
+#preview-dropdown,
+#dropdown-content {
+  background-color: @slate;
+  color: @limestone;
+}
+
+#dropdown-content {
+  border: 1px solid @copper;
+  border-top: 0;
+  padding: 12px 14px;
+}
+
+#diagnostics-graph {
+  background-color: @obsidian;
+  color: @jade;
+}
+
+.bluetooth-device {
+  border-top: 1px solid @bronze;
+  padding: 6px 0;
+}
+
+.bluetooth-connected {
+  color: @jade;
+}

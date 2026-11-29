@@ -1,0 +1,53 @@
+{
+  "name": "chaacux-diagnostics-preview",
+  "layer": "top",
+  "position": "top",
+  "exclusive": true,
+  "height": 34,
+  "fixed-center": true,
+  "modules-left": ["niri/workspaces"],
+  "modules-center": ["custom/preview-label"],
+  "modules-right": [
+    "custom/preview-idle", "custom/preview-audio", "custom/preview-network",
+    "custom/bluetooth", "custom/diagnostics", "custom/preview-tray", "custom/tzolkin", "clock"
+  ],
+  "niri/workspaces": {
+    "format": "{index}"
+  },
+  "custom/preview-label": {
+    "format": "ChaacUX · Diagnostics preview",
+    "tooltip": false
+  },
+  "custom/preview-idle": {"format": "Idle OK", "tooltip": false},
+  "custom/preview-audio": {"format": "Vol 90% · Mic 100%", "tooltip": false},
+  "custom/preview-network": {"format": "Ethernet", "tooltip": false},
+  "custom/preview-tray": {"format": "Tray", "tooltip": false},
+  "custom/tzolkin": {
+    "exec": "/usr/bin/python3 -B \"$CHAACUX_DIAGNOSTICS_DIR/../tzolkin/waybar.py\"",
+    "interval": 30,
+    "return-type": "json",
+    "icon": true,
+    "swap-icon-label": true,
+    "icon-size": 24,
+    "icon-spacing": 4,
+    "max-length": 14
+  },
+  "clock": {
+    "format": "{:%H:%M}",
+    "tooltip": false
+  },
+  "custom/bluetooth": {
+    "exec": "exec /usr/bin/python3 -B \"$CHAACUX_DIAGNOSTICS_DIR/bluetooth_panel.py\" --serve",
+    "on-click": "/usr/bin/python3 -B \"$CHAACUX_DIAGNOSTICS_DIR/bluetooth_panel.py\" --toggle",
+    "return-type": "json",
+    "exec-on-event": false,
+    "tooltip": false
+  },
+  "custom/diagnostics": {
+    "exec": "exec /usr/bin/python3 -B \"$CHAACUX_DIAGNOSTICS_DIR/panel.py\" --serve",
+    "on-click": "/usr/bin/python3 -B \"$CHAACUX_DIAGNOSTICS_DIR/panel.py\" --toggle",
+    "return-type": "json",
+    "exec-on-event": false,
+    "tooltip": false
+  }
+}
