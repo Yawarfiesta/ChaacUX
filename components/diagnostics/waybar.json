@@ -9,7 +9,7 @@
   "modules-center": ["custom/preview-label"],
   "modules-right": [
     "custom/preview-idle", "custom/preview-audio", "custom/preview-network",
-    "custom/bluetooth", "custom/diagnostics", "custom/preview-tray", "custom/tzolkin", "clock"
+    "custom/preview-tray", "custom/bluetooth", "custom/diagnostics", "custom/tzolkin", "clock"
   ],
   "niri/workspaces": {
     "format": "{index}"
@@ -40,6 +40,7 @@
     "exec": "exec /usr/bin/python3 -B \"$CHAACUX_DIAGNOSTICS_DIR/bluetooth_panel.py\" --serve",
     "on-click": "/usr/bin/python3 -B \"$CHAACUX_DIAGNOSTICS_DIR/bluetooth_panel.py\" --toggle",
     "return-type": "json",
+    "restart-interval": 2,
     "exec-on-event": false,
     "tooltip": false
   },
@@ -47,6 +48,7 @@
     "exec": "exec /usr/bin/python3 -B \"$CHAACUX_DIAGNOSTICS_DIR/panel.py\" --serve",
     "on-click": "/usr/bin/python3 -B \"$CHAACUX_DIAGNOSTICS_DIR/panel.py\" --toggle",
     "return-type": "json",
+    "restart-interval": 2,
     "exec-on-event": false,
     "tooltip": false
   }

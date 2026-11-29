@@ -19,6 +19,11 @@ window#waybar {
   background-color: alpha(@slate, 0.88);
 }
 
+.modules-right {
+  margin-bottom: 0;
+  border-bottom-width: 0;
+}
+
 #window {
   padding: 0 12px;
 }
@@ -63,19 +68,41 @@ window#waybar {
 #idle_inhibitor,
 #pulseaudio,
 #network,
-#custom-diagnostics,
-#cpu,
-#memory,
-#temperature,
-#clock,
 #tray {
   padding: 0 7px;
 }
 
+/* Keep the two tabs and the calendar/clock slots stable as labels update.
+   The full widths and right inset set the centers in dropdown.py. */
+#custom-diagnostics,
+#custom-bluetooth {
+  min-width: 98px;
+  min-height: 30px;
+  padding: 0;
+  background-color: @obsidian;
+  border-color: @bronze;
+  border-style: solid;
+  border-width: 0 1px;
+  color: @limestone;
+  font-weight: bold;
+}
+
+#custom-diagnostics:hover,
+#custom-bluetooth:hover {
+  color: @jade;
+}
+
+#custom-diagnostics.open,
+#custom-bluetooth.open {
+  background-color: @slate;
+  border-color: @copper;
+  color: @limestone;
+}
+
 #custom-tzolkin {
+  min-width: 111px;
   border-left: 1px solid @bronze;
   color: @jade;
-  padding: 0 7px;
 }
 
 #custom-tzolkin image {
@@ -93,6 +120,7 @@ window#waybar {
 }
 
 #clock {
+  min-width: 93px;
   font-weight: bold;
 }
 
@@ -128,7 +156,6 @@ menu separator {
 }
 
 #idle_inhibitor.activated,
-#network.disconnected,
-#temperature.critical {
+#network.disconnected {
   color: @copper;
 }

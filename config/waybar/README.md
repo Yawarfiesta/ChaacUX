@@ -18,10 +18,16 @@ in its launch terminal.
 Workspace cells show their Niri index. A jade underline marks the workspace
 visible on each output, and a slate fill with bold text marks the focused
 workspace. Long window titles are shortened in the center. The right group
-shows idle inhibition, audio and microphone levels, network status,
-Diagnostics, the tray, the Tzolk’in date, and the clock. Click **Diagnostics**
-to toggle CPU load, RAM use, and CPU temperature. Click the audio levels to
-open the installed `pavucontrol` mixer.
+shows idle inhibition, audio and microphone levels, network status, the tray,
+Bluetooth, Diagnostics, the Tzolk’in date, and the clock. Click the audio
+levels to open the installed `pavucontrol` mixer.
+
+**Diagnostics** shows CPU, GPU, and RAM usage with 20 minutes of in-memory
+history. **Bluetooth** lists paired devices and their connection and battery
+status without changing any devices. Click the tab again or press **Escape**
+to close its dropdown. The tabs are aligned for the reference single-output
+Niri session. Use the [nested live-layout preview](../../components/diagnostics/README.md)
+to test changes without reloading your live bar.
 
 The Tzolk’in indicator polls the [standalone calculator](../../components/tzolkin/README.md)
 every 30 seconds. The number, name, and 24 px day sign update together
@@ -53,8 +59,7 @@ focus the same inset. Press
 [Waybar custom module and tooltip implementation](https://github.com/Alexays/Waybar/blob/0.16.0/src/modules/custom.cpp)
 [Waybar label implementation](https://github.com/Alexays/Waybar/blob/0.16.0/src/ALabel.cpp)
 
-The Fedora reference host uses the `k10temp` CPU temperature sensor. The
-candidate omits battery and backlight indicators because the host exposes
+The candidate omits battery and backlight indicators because the host exposes
 neither, and omits the inactive power-profiles service.
 
 Update [the shared palette](../../themes/palette.toml) first when changing colors,

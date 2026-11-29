@@ -33,7 +33,7 @@ Nothing persists after exit.
 python3 -B -m unittest discover -s components/diagnostics -v
 ```
 
-The preview uses the full bar's layout and styles, with sample idle,
-audio, network, and tray labels. Fixed-width slots for the tray,
-Tzolk’in, and clock keep the tab and panel aligned as their text changes.
-This does not change the live bar or verify live startup or rollback.
+The default preview uses sample idle, audio, network, and tray labels.
+To test the actual Waybar layout in the same nested window, run
+`sh components/diagnostics/preview.sh --live-layout`. Neither mode changes
+the running live bar or verifies live startup or rollback.

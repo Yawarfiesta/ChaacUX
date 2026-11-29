@@ -7,45 +7,4 @@
   padding: 0 7px;
 }
 
-.modules-right {
-  margin-bottom: 0;
-  border-bottom-width: 0;
-}
-
-/* Keep the tab and the slots to its right stable as the labels update.
-   The combined widths and right inset set the centers in dropdown.py. */
-#custom-diagnostics,
-#custom-bluetooth {
-  min-width: 98px;
-  min-height: 30px;
-  padding: 0;
-  background-color: @obsidian;
-  border-color: @bronze;
-  border-style: solid;
-  border-width: 0 1px;
-  color: @limestone;
-  font-weight: bold;
-}
-
-#custom-preview-tray,
-#custom-tzolkin,
-#clock {
-  padding: 0;
-  border-left: 0;
-}
-
 #custom-preview-tray { min-width: 40px; }
-#custom-tzolkin { min-width: 112px; }
-#clock { min-width: 54px; }
-
-#custom-diagnostics:hover,
-#custom-bluetooth:hover {
-  color: @jade;
-}
-
-#custom-diagnostics.open,
-#custom-bluetooth.open {
-  background-color: @slate;
-  border-color: @copper;
-  color: @limestone;
-}

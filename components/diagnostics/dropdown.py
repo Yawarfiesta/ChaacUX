@@ -1,4 +1,4 @@
-"""Shared Waybar tab state and layer-shell placement for preview dropdowns."""
+"""Shared Waybar tab state and layer-shell placement for dropdowns."""
 
 import json
 from pathlib import Path
@@ -12,16 +12,16 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("GtkLayerShell", "0.1")
 from gi.repository import Gdk, Gio, GLib, Gtk, GtkLayerShell
 
-SIGNAL_PATH = "/org/chaacux/DropdownPreview"
-SIGNAL_INTERFACE = "org.chaacux.DropdownPreview"
-# Status-group right inset (6 + 1), trailing slots (40 + 112 + 54),
-# and half of the 100 px Diagnostics tab. See waybar.css.
+SIGNAL_PATH = "/org/chaacux/WaybarDropdown"
+SIGNAL_INTERFACE = "org.chaacux.WaybarDropdown"
+# Status-group right inset (6 + 1), trailing slots (112 + 94),
+# and half of the 100 px Diagnostics tab. See config/waybar/style.css.
 DIAGNOSTICS_CENTER_FROM_RIGHT = 263
 
 
 class Dropdown(Gtk.Application):
     def __init__(self, slug, title, center_from_right):
-        super().__init__(application_id=f"org.chaacux.{title}Preview",
+        super().__init__(application_id=f"org.chaacux.Waybar{title}",
                          flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
         self.slug = slug
         self.title = title
@@ -131,7 +131,7 @@ class Dropdown(Gtk.Application):
         GtkLayerShell.set_anchor(window, GtkLayerShell.Edge.RIGHT, True)
         # Zone zero starts below Waybar's reserved space.
         GtkLayerShell.set_exclusive_zone(window, 0)
-        # Only the isolated preview takes keyboard focus while the panel is open.
+        # Give Escape to the dropdown only while it is visible.
         GtkLayerShell.set_keyboard_mode(window, GtkLayerShell.KeyboardMode.EXCLUSIVE)
         window.connect("key-press-event", self.key_press)
         window.connect("delete-event", self.close_panel)
