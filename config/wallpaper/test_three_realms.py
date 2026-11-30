@@ -111,6 +111,68 @@ class ConfigAndFramingTests(unittest.TestCase):
             self.assertFalse(cache.exists())
 
 
+class LayeredPreviewTests(unittest.TestCase):
+    def setUp(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        pack = root / "pack"
+        _write_test_pack(pack)
+        self.scene = pack / "terrestrial"
+        self.private = root / "private"
+        self.private.mkdir()
+        self.config = three_realms.load_config(
+            pack_override=pack, cache_dir_override=self.private / "prepared"
+        )
+        size = (60, 20)
+        Image.new("RGB", size, "red").save(self.scene / "background.png")
+        architecture = Image.new("RGBA", size, (0, 255, 0, 255))
+        architecture.paste((0, 0, 0, 0), (0, 0, 20, 20))
+        architecture.save(self.scene / "architecture.png")
+        foreground = Image.new("RGBA", size)
+        foreground.paste((0, 0, 255, 255), (40, 0, 60, 20))
+        foreground.save(self.scene / "foreground.png")
+
+    def write_scene(self, *files):
+        content = "[scene]\nwidth = 60\nheight = 20\nmax_shift_px = 0\n"
+        for file in files:
+            content += f'\n[[layers]]\nfile = "{file}"\ndepth = 0.5\nopacity = 1.0\n'
+        (self.scene / "scene.toml").write_text(content)
+
+    def test_scene_replaces_only_workspace_two_with_fitted_layers_in_order(self):
+        self.write_scene("background.png", "architecture.png", "foreground.png")
+        original = preview_realms.prepare_preview_images(self.config, None, self.private)
+        images = preview_realms.prepare_preview_images(self.config, self.scene, self.private)
+        self.assertEqual(images.keys(), original.keys())
+        self.assertEqual(images[1], original[1])
+        self.assertEqual(images[3], original[3])
+        with Image.open(images[2]) as frame:
+            self.assertEqual(frame.size, (1920, 1080))
+            self.assertEqual(frame.getpixel((960, 0)), (17, 22, 25))
+            self.assertEqual(frame.getpixel((320, 540)), (255, 0, 0))
+            self.assertEqual(frame.getpixel((960, 540)), (0, 255, 0))
+            self.assertEqual(frame.getpixel((1600, 540)), (0, 0, 255))
+
+    def test_scene_requires_three_distinct_png_layers(self):
+        Image.new("RGB", (60, 20)).save(self.scene / "foreground.jpg")
+        cases = (
+            ("exactly 3 layers", ("background.png", "architecture.png")),
+            ("distinct files", ("background.png", "architecture.png", "./architecture.png")),
+            ("must be a PNG", ("background.png", "architecture.png", "foreground.jpg")),
+        )
+        for message, files in cases:
+            with self.subTest(files=files):
+                self.write_scene(*files)
+                with self.assertRaisesRegex(ValueError, message):
+                    preview_realms.prepare_preview_images(self.config, self.scene, self.private)
+
+    def test_scene_rejects_wrong_dimensions_and_transparent_base(self):
+        self.write_scene("foreground.png", "architecture.png", "background.png")
+        with self.assertRaisesRegex(ValueError, "first layer must be opaque"):
+            preview_realms.prepare_preview_images(self.config, self.scene, self.private)
+        Image.new("RGB", (20, 20)).save(self.scene / "foreground.png")
+        with self.assertRaisesRegex(ValueError, "expected"):
+            preview_realms.prepare_preview_images(self.config, self.scene, self.private)
+
+
 class TransitionPlannerTests(unittest.TestCase):
     def test_workspace_transitions_and_restore_on_unmapped_workspace(self):
         ws_images = {

@@ -12,7 +12,7 @@ REALMS = ("celestial", "terrestrial", "xibalba")
 POSITIONS = (("left", -1), ("center", 0), ("right", 1))
 
 
-def load_scene(folder):
+def load_scene(folder, *, layer_count=None):
     with (folder / "scene.toml").open("rb") as source:
         manifest = tomllib.load(source)
     scene = manifest["scene"]
@@ -20,12 +20,22 @@ def load_scene(folder):
     shift = scene["max_shift_px"]
     if min(size) <= 0 or not 0 <= shift < size[0] / 2:
         raise ValueError(f"{folder.name}: invalid scene dimensions or shift")
+    entries = manifest.get("layers", [])
+    if layer_count is not None and len(entries) != layer_count:
+        raise ValueError(f"{folder.name}: expected exactly {layer_count} layers")
     layers = []
-    for entry in manifest["layers"]:
+    paths = set()
+    for entry in entries:
         depth, opacity = entry["depth"], entry["opacity"]
         if not (0 <= depth <= 1 and 0 <= opacity <= 1):
             raise ValueError(f"{folder.name}: depth and opacity must be in [0, 1]")
-        with Image.open(folder / entry["file"]) as source:
+        path = (folder / entry["file"]).resolve()
+        if layer_count is not None and path in paths:
+            raise ValueError(f"{folder.name}: layers must reference distinct files: {path.name}")
+        paths.add(path)
+        with Image.open(path) as source:
+            if layer_count is not None and source.format != "PNG":
+                raise ValueError(f"{path}: layer must be a PNG")
             if source.size != size:
                 raise ValueError(f"{source.filename}: expected {size}")
             layers.append((source.convert("RGBA"), depth, opacity))

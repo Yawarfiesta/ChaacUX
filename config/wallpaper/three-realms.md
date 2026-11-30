@@ -48,6 +48,10 @@ python3 -B config/wallpaper/three_realms.py --check
 # Preview with reduced motion (default) and fit framing
 python3 -B config/wallpaper/preview_realms.py
 
+# Render workspace 2 from the local Terrestrial scene
+python3 -B config/wallpaper/preview_realms.py \
+  --terrestrial-scene "$HOME/Downloads/ChaacUX-Three-Realms/terrestrial"
+
 # Compare with your live ~/.config/parra/niri.toml motion/blur config
 python3 -B config/wallpaper/preview_realms.py --live-motion
 
@@ -61,6 +65,13 @@ Inside the nested Niri window, use **Alt+1** (Celestial), **Alt+2**
 window or press **Alt+Shift+Q** to exit. The preview uses a private Parra
 socket, state, and cache and never modifies the live session, live Parra state,
 or `earth_realm.py`.
+
+With `--terrestrial-scene`, workspace 2 shows a baked center frame.
+The directory must contain `scene.toml` with three distinct PNG layers at
+the declared dimensions, ordered back to front with an opaque base.
+The preview applies its usual framing to the frame and keeps it in its
+temporary directory. Close the window to remove it. Omit the option
+to preview the configured composites.
 
 ## Automated tests
 

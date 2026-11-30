@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import replace
 import json
 import os
 from pathlib import Path
@@ -15,10 +16,13 @@ import tempfile
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
+SCENE_RENDERER = HERE.parent.parent / "components" / "realm-preview"
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
+sys.path.insert(1, str(SCENE_RENDERER))
 
 import three_realms  # noqa: E402
+from bake import bake, load_scene  # noqa: E402
 
 OUTPUT = "winit"
 PREVIEW_KDL = HERE / "preview-realms.kdl"
@@ -36,6 +40,29 @@ def resolve_parra_config(reduced_motion: bool = True) -> Path | None:
 
 def niri_outputs() -> dict:
     return json.loads(sp.check_output(["niri", "msg", "--json", "outputs"], timeout=5))
+
+
+def prepare_preview_images(
+    config: three_realms.RealmsConfig, scene: Path | None, private: Path
+) -> dict[int, Path]:
+    if scene is None:
+        return three_realms.prepare_workspace_images(config)
+    if config.workspace_realms.get(2) != "terrestrial":
+        raise ValueError("--terrestrial-scene requires workspace 2 to map to terrestrial")
+
+    size, shift, layers = load_scene(scene, layer_count=3)
+    source = private / "terrestrial-center.png"
+    bake(size, shift, layers, position=0).save(source)
+    workspaces = {idx: realm for idx, realm in config.workspace_realms.items() if idx != 2}
+    sources = {realm: config.realm_sources[realm] for realm in workspaces.values()}
+    images = three_realms.prepare_workspace_images(
+        replace(config, workspace_realms=workspaces, realm_sources=sources)
+    )
+    images[2] = three_realms.prepare_image(
+        "terrestrial-center", source, config.framing, config.canvas_size,
+        config.canvas_color, config.cache_dir,
+    )
+    return images
 
 
 def run_nested_worker(args: argparse.Namespace) -> int:
@@ -67,7 +94,11 @@ def run_nested_worker(args: argparse.Namespace) -> int:
             framing_override=args.framing,
             cache_dir_override=private / "prepared",
         )
-        workspace_images = three_realms.prepare_workspace_images(config)
+        try:
+            workspace_images = prepare_preview_images(config, args.terrestrial_scene, private)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            print(f"preview_realms.py: {error}", file=sys.stderr)
+            return 1
 
         fallback = private / "fallback.png"
         Image.new("RGB", (64, 64), config.canvas_color).save(fallback, format="PNG")
@@ -106,6 +137,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=default_cfg, help="TOML configuration file")
     parser.add_argument("--pack", type=Path, default=None, help="Override artwork pack directory")
+    parser.add_argument(
+        "--terrestrial-scene", type=Path, metavar="DIR",
+        help="Render workspace 2 from a three-layer scene.toml in DIR",
+    )
     parser.add_argument(
         "--framing",
         choices=three_realms.VALID_FRAMINGS,
@@ -172,6 +207,8 @@ def main(argv: list[str] | None = None) -> int:
     ]
     if args.pack is not None:
         worker_cmd.extend(["--pack", str(args.pack.resolve())])
+    if args.terrestrial_scene is not None:
+        worker_cmd.extend(["--terrestrial-scene", str(args.terrestrial_scene.resolve())])
     if args.framing is not None:
         worker_cmd.extend(["--framing", args.framing])
     if args.live_motion:
