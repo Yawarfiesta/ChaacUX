@@ -11,7 +11,7 @@ toolchain and checks. A checked-in configuration is not proof that it is active.
 | --- | --- |
 | Terminal | The [Xibalba theme and isolated Ghostty preview](README.md#xibalba-v01-for-ghostty) and [Niri shortcut](config/niri/terminal.kdl) are checked in. Chaac Assist records a config check and a preview smoke test, not a normal work trial. |
 | Bar | [Waybar v0.1](config/waybar/README.md) integrates the Tzolk’in indicator and GTK inset, [Diagnostics and Bluetooth dropdowns](components/diagnostics/README.md), and the far-left copper **Power menu** (inert preview + live confirmed actions). Fresh login and rollback remain open. |
-| Wallpaper | The [Earth watcher](config/wallpaper/earth-realm.md) follows Niri workspace index 2 and temporarily overrides Parra per output (active in the live session alongside a separate `swaybg` Overview backdrop). The [Three Realms preview tools](components/realm-preview/README.md) (`preview.py`, `bake.py`, and nested `adjacent.py`) and the [Three Realms workspace watcher & nested preview](config/wallpaper/three-realms.md) (`three_realms.py`, `three_realms.toml`, `parra-reduced-motion.toml`, `preview_realms.py`) are checked in and validated; live activation is gated behind nested preview review and explicit approval. |
+| Wallpaper | The [Three Realms watcher](config/wallpaper/three-realms.md) is live with fit framing and reduced-motion Parra settings. It replaces the [Earth-only watcher](config/wallpaper/earth-realm.md); the separate `swaybg` Overview backdrop remains unchanged. The [Three Realms preview tools](components/realm-preview/README.md) remain available for isolated comparison. |
 | Layout | The [Niri column separation preview](config/niri/README.md) (`column-gutters.kdl`, `columns-preview.sh`) is checked in as an isolated nested comparison, separate from wallpaper switching. |
 
 On 29 November 2026, the live Niri session was observed running one ChaacUX
@@ -100,7 +100,7 @@ than substituting a Git checkout.
    - Log out, Restart, and Shut down require individual confirmation with
      **Cancel** focused and **Escape** dismissal; nested preview stays inert
      even in `--live-layout` mode; idle inhibitor remains separate.
-3. **Three Realms — watcher & nested preview ready; live activation gated:**
+3. **Three Realms — live and verified in the current session:**
    - **Baseline Earth check (pass, live):** On `HDMI-A-1`, entering workspace 2
      applied `earth-panorama.png`; returning to workspace 1 restored
      `heaven.jpg`. The Parra process and saved state stayed unchanged.
@@ -119,14 +119,18 @@ than substituting a Git checkout.
    - **Nested previews:** `python3 -B config/wallpaper/preview_realms.py`
      defaults to `fit` + reduced motion (`--live-motion` and `--framing native`
      remain available for comparison); `python3 -B components/realm-preview/adjacent.py`
-     compares the 3 baked Earth frames. Live activation in
-     `~/.config/niri/config.kdl` (and optional `~/.config/parra/niri.toml`
-     update) remains gated behind explicit approval, backup, and rollback.
+     compares the 3 baked Earth frames.
    - **Nested verification (30 Nov 2026):** The default preview rendered three
      distinct realm wallpapers and the workspace 4 fallback. Returning to
      workspace 4 restored the same private saved image both times. Closing
      the preview cleaned up private Parra and left the live session unchanged.
      All 13 wallpaper tests passed, including cleanup after a readiness timeout.
+   - **Live verification (30 Nov 2026):** With approval and backups, replaced
+     the Earth startup entry and applied the reduced-motion profile. On
+     `HDMI-A-1`, workspaces 1–3 loaded Celestial, Terrestrial, and Xibalba,
+     workspace 4 restored the recorded `heaven.jpg`, and returning to
+     workspace 1 reapplied Celestial. Saved Parra state, Waybar, and the Overview
+     backdrop stayed unchanged. Fresh-login startup and rollback are untested.
    - **Optional future pack — Wacah Chan:** Treat Wacah Chan as an optional
      realm theme pack, not a workstation installer. Preview named palettes and
      Waybar styles from explicit paths before considering workspace-driven
