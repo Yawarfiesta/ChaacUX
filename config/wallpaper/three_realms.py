@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 import fcntl
 import hashlib
@@ -18,6 +19,7 @@ import sys
 import tempfile
 import time
 import tomllib
+from typing import BinaryIO
 
 from PIL import Image, ImageOps
 
@@ -265,21 +267,30 @@ def apply_current(
         active_overrides[output] = image
 
 
+def is_workspace_event(line: bytes) -> bool:
+    return bool(json.loads(line).keys() & {"WorkspacesChanged", "WorkspaceActivated"})
+
+
+def workspace_updates(events: BinaryIO) -> Iterable[None]:
+    for line in events:
+        if is_workspace_event(line):
+            yield
+
+
 def watch(
     parra: str,
     workspace_images: dict[int, Path],
     flags: tuple[str, ...] = (),
     outputs_filter: set[str] | None = None,
+    *,
+    updates: Callable[[BinaryIO], Iterable[None]] = workspace_updates,
 ) -> None:
     active_overrides: dict[str, Path] = {}
-    events = sp.Popen(["niri", "msg", "--json", "event-stream"], stdout=sp.PIPE, text=True)
+    events = sp.Popen(["niri", "msg", "--json", "event-stream"], stdout=sp.PIPE)
     try:
         apply_current(parra, flags, active_overrides, workspace_images, outputs_filter=outputs_filter)
         assert events.stdout is not None
-        for line in events.stdout:
-            event = json.loads(line)
-            if not (event.keys() & {"WorkspacesChanged", "WorkspaceActivated"}):
-                continue
+        for _ in updates(events.stdout):
             apply_current(parra, flags, active_overrides, workspace_images, outputs_filter=outputs_filter)
     finally:
         stop_process(events)

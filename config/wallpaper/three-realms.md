@@ -66,11 +66,14 @@ window or press **Alt+Shift+Q** to exit. The preview uses a private Parra
 socket, state, and cache and never modifies the live session, live Parra state,
 or `earth_realm.py`.
 
-With `--terrestrial-scene`, workspace 2 shows a baked center frame.
+With `--terrestrial-scene`, workspace 2 starts at the center frame.
+Use **Alt+Left/Right** to step through the left, center, and right frames.
+The position stops at either end and is remembered when you change realms
+with **Alt+Up/Down**. The preview swaps baked frames in place.
 The directory must contain `scene.toml` with three distinct PNG layers at
 the declared dimensions, ordered back to front with an opaque base.
-The preview applies its usual framing to the frame and keeps it in its
-temporary directory. Close the window to remove it. Omit the option
+The preview applies its usual framing to each frame and stores them in its
+temporary directory. Close the window to remove them. Omit the option
 to preview the configured composites.
 
 ## Automated tests

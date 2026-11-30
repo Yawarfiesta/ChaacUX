@@ -14,5 +14,7 @@ binds {
     Alt+4 { focus-workspace 4; }
     Alt+Up { focus-workspace-up; }
     Alt+Down { focus-workspace-down; }
+    Alt+Left repeat=false { spawn-sh "\"$CHAACUX_PREVIEW_PYTHON\" -B \"$CHAACUX_PREVIEW_SCRIPT\" --pan left"; }
+    Alt+Right repeat=false { spawn-sh "\"$CHAACUX_PREVIEW_PYTHON\" -B \"$CHAACUX_PREVIEW_SCRIPT\" --pan right"; }
     Alt+Shift+Q { quit skip-confirmation=true; }
 }

@@ -1,7 +1,9 @@
 """Unit and config validation tests for ChaacUX Three Realms wallpaper watcher."""
 
+import os
 from pathlib import Path
 import shutil
+import socket
 import subprocess as sp
 import tempfile
 import unittest
@@ -131,16 +133,18 @@ class LayeredPreviewTests(unittest.TestCase):
         foreground.paste((0, 0, 255, 255), (40, 0, 60, 20))
         foreground.save(self.scene / "foreground.png")
 
-    def write_scene(self, *files):
-        content = "[scene]\nwidth = 60\nheight = 20\nmax_shift_px = 0\n"
+    def write_scene(self, *files, shift=0):
+        content = f"[scene]\nwidth = 60\nheight = 20\nmax_shift_px = {shift}\n"
         for file in files:
             content += f'\n[[layers]]\nfile = "{file}"\ndepth = 0.5\nopacity = 1.0\n'
         (self.scene / "scene.toml").write_text(content)
 
     def test_scene_replaces_only_workspace_two_with_fitted_layers_in_order(self):
         self.write_scene("background.png", "architecture.png", "foreground.png")
-        original = preview_realms.prepare_preview_images(self.config, None, self.private)
-        images = preview_realms.prepare_preview_images(self.config, self.scene, self.private)
+        original, original_frames = preview_realms.prepare_preview_images(self.config, None, self.private)
+        images, frames = preview_realms.prepare_preview_images(self.config, self.scene, self.private)
+        self.assertEqual(original_frames, ())
+        self.assertEqual(images[2], frames[1])
         self.assertEqual(images.keys(), original.keys())
         self.assertEqual(images[1], original[1])
         self.assertEqual(images[3], original[3])
@@ -150,6 +154,35 @@ class LayeredPreviewTests(unittest.TestCase):
             self.assertEqual(frame.getpixel((320, 540)), (255, 0, 0))
             self.assertEqual(frame.getpixel((960, 540)), (0, 255, 0))
             self.assertEqual(frame.getpixel((1600, 540)), (0, 0, 255))
+
+    def test_scene_prepares_three_distinct_positions(self):
+        self.write_scene("background.png", "architecture.png", "foreground.png", shift=4)
+        images, frames = preview_realms.prepare_preview_images(self.config, self.scene, self.private)
+        self.assertEqual(images[2], frames[1])
+        self.assertEqual(len({path.read_bytes() for path in frames}), 3)
+
+    def test_horizontal_commands_preserve_workspace_mapping_and_clamp(self):
+        frames = tuple(Path(name) for name in ("left", "center", "right"))
+        images = {1: Path("celestial"), 2: frames[1], 3: Path("xibalba")}
+        read_fd, write_fd = os.pipe()
+        with os.fdopen(read_fd, "rb") as events, os.fdopen(write_fd, "wb", buffering=0) as niri:
+            control, sender = socket.socketpair(socket.AF_UNIX, socket.SOCK_DGRAM)
+            with control, sender:
+                updates = preview_realms.horizontal_updates(events, control, images, frames)
+                self.addCleanup(updates.close)
+                sender.send(b"left")
+                next(updates)
+                self.assertEqual(images[2], frames[0])
+                sender.send(b"left")
+                niri.write(b'{"WorkspaceActivated": {"id": 3}}\n')
+                next(updates)
+                self.assertEqual(images[2], frames[0])
+                sender.send(b"right")
+                next(updates)
+                self.assertEqual(images[2], frames[1])
+                sender.send(b"right")
+                next(updates)
+                self.assertEqual(images, {1: Path("celestial"), 2: frames[2], 3: Path("xibalba")})
 
     def test_scene_requires_three_distinct_png_layers(self):
         Image.new("RGB", (60, 20)).save(self.scene / "foreground.jpg")
