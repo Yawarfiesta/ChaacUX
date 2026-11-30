@@ -38,16 +38,6 @@ def niri_outputs() -> dict:
     return json.loads(sp.check_output(["niri", "msg", "--json", "outputs"], timeout=5))
 
 
-def stop_process(process: sp.Popen | None) -> None:
-    if process is not None and process.poll() is None:
-        process.terminate()
-        try:
-            process.wait(timeout=3)
-        except sp.TimeoutExpired:
-            process.kill()
-            process.wait()
-
-
 def run_nested_worker(args: argparse.Namespace) -> int:
     if (
         not os.environ.get("WAYLAND_DISPLAY")
@@ -105,7 +95,7 @@ def run_nested_worker(args: argparse.Namespace) -> int:
         except SystemExit:
             return 0
         finally:
-            stop_process(daemon)
+            three_realms.stop_process(daemon)
     return 0
 
 

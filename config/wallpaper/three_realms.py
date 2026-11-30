@@ -234,6 +234,16 @@ def niri_workspaces() -> list[dict]:
     return json.loads(sp.check_output(["niri", "msg", "--json", "workspaces"], timeout=5))
 
 
+def stop_process(process: sp.Popen | None) -> None:
+    if process is not None and process.poll() is None:
+        process.terminate()
+        try:
+            process.wait(timeout=3)
+        except sp.TimeoutExpired:
+            process.kill()
+            process.wait()
+
+
 def apply_current(
     parra: str,
     flags: tuple[str, ...],
@@ -272,13 +282,7 @@ def watch(
                 continue
             apply_current(parra, flags, active_overrides, workspace_images, outputs_filter=outputs_filter)
     finally:
-        if events.poll() is None:
-            events.terminate()
-            try:
-                events.wait(timeout=3)
-            except sp.TimeoutExpired:
-                events.kill()
-                events.wait()
+        stop_process(events)
         for output in sorted(active_overrides):
             sp.run([parra, "restore", "--output", output, *flags], check=False, timeout=8)
 
@@ -304,15 +308,18 @@ def ensure_parra_daemon(parra: str, flags: tuple[str, ...]) -> sp.Popen | None:
     if sp.run(ping, timeout=3, **quiet).returncode == 0:
         return None
     daemon = sp.Popen([parra, "daemon", "--backend", "niri", *flags])
-    for _ in range(60):
-        if daemon.poll() is not None:
-            raise RuntimeError("Parra daemon exited before becoming ready")
-        if sp.run(ping, timeout=3, **quiet).returncode == 0:
-            return daemon
-        time.sleep(0.08)
-    daemon.terminate()
-    daemon.wait(timeout=3)
-    raise RuntimeError("Parra daemon did not become ready")
+    try:
+        for _ in range(60):
+            if daemon.poll() is not None:
+                raise RuntimeError("Parra daemon exited before becoming ready")
+            if sp.run(ping, timeout=3, **quiet).returncode == 0:
+                return daemon
+            time.sleep(0.08)
+        raise RuntimeError("Parra daemon did not become ready")
+    except BaseException:
+        # Also reap the child if a shutdown signal interrupts readiness.
+        stop_process(daemon)
+        raise
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -384,13 +391,7 @@ def main(argv: list[str] | None = None) -> int:
         except SystemExit:
             return 0
         finally:
-            if daemon is not None and daemon.poll() is None:
-                daemon.terminate()
-                try:
-                    daemon.wait(timeout=3)
-                except sp.TimeoutExpired:
-                    daemon.kill()
-                    daemon.wait()
+            stop_process(daemon)
     return 0
 
 

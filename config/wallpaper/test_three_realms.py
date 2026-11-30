@@ -5,6 +5,7 @@ import shutil
 import subprocess as sp
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 
 from PIL import Image
 
@@ -177,6 +178,35 @@ class TransitionPlannerTests(unittest.TestCase):
         )
         self.assertEqual(restore_f, [])
         self.assertEqual(to_set_f, [("HDMI-A-1", ws_images[1])])
+
+
+class ParraLifecycleTests(unittest.TestCase):
+    @patch("three_realms.sp.Popen")
+    @patch("three_realms.sp.run")
+    def test_readiness_timeout_reaps_started_daemon(self, run, popen):
+        daemon = popen.return_value
+        daemon.poll.return_value = None
+        run.side_effect = [sp.CompletedProcess([], 1), sp.TimeoutExpired("ping", 3)]
+        with self.assertRaises(sp.TimeoutExpired):
+            three_realms.ensure_parra_daemon("parra", ())
+        daemon.terminate.assert_called_once_with()
+        daemon.wait.assert_called_once_with(timeout=3)
+
+    @patch("three_realms.sp.Popen")
+    @patch("three_realms.sp.run")
+    def test_existing_daemon_is_not_owned(self, run, popen):
+        run.return_value = sp.CompletedProcess([], 0)
+        self.assertIsNone(three_realms.ensure_parra_daemon("parra", ()))
+        popen.assert_not_called()
+
+    def test_shutdown_escalates_when_daemon_ignores_term(self):
+        daemon = Mock()
+        daemon.poll.return_value = None
+        daemon.wait.side_effect = [sp.TimeoutExpired("parra", 3), 0]
+        three_realms.stop_process(daemon)
+        daemon.terminate.assert_called_once_with()
+        daemon.kill.assert_called_once_with()
+        self.assertEqual(daemon.wait.call_count, 2)
 
 
 class ValidationTests(unittest.TestCase):

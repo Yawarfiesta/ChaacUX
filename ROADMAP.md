@@ -10,7 +10,7 @@ toolchain and checks. A checked-in configuration is not proof that it is active.
 | Area | Status |
 | --- | --- |
 | Terminal | The [Xibalba theme and isolated Ghostty preview](README.md#xibalba-v01-for-ghostty) and [Niri shortcut](config/niri/terminal.kdl) are checked in. Chaac Assist records a config check and a preview smoke test, not a normal work trial. |
-| Bar | [Waybar v0.1](config/waybar/README.md) integrates the Tzolk’in indicator and GTK inset, [Diagnostics and Bluetooth dropdowns](components/diagnostics/README.md), and the far-left copper **Power menu** (inert preview + live confirmed actions). Live acceptance of workspace-switch/long-title legibility, fresh login, and rollback remains open. |
+| Bar | [Waybar v0.1](config/waybar/README.md) integrates the Tzolk’in indicator and GTK inset, [Diagnostics and Bluetooth dropdowns](components/diagnostics/README.md), and the far-left copper **Power menu** (inert preview + live confirmed actions). Fresh login and rollback remain open. |
 | Wallpaper | The [Earth watcher](config/wallpaper/earth-realm.md) follows Niri workspace index 2 and temporarily overrides Parra per output (active in the live session alongside a separate `swaybg` Overview backdrop). The [Three Realms preview tools](components/realm-preview/README.md) (`preview.py`, `bake.py`, and nested `adjacent.py`) and the [Three Realms workspace watcher & nested preview](config/wallpaper/three-realms.md) (`three_realms.py`, `three_realms.toml`, `parra-reduced-motion.toml`, `preview_realms.py`) are checked in and validated; live activation is gated behind nested preview review and explicit approval. |
 | Layout | The [Niri column separation preview](config/niri/README.md) (`column-gutters.kdl`, `columns-preview.sh`) is checked in as an isolated nested comparison, separate from wallpaper switching. |
 
@@ -29,7 +29,7 @@ Use the current **top** bar and confirm what's running before testing. The
 older `docs/plans/waybar-tzolkin-preview.md` describes a bottom-bar preview
 alongside the stock bar; don't start a second bar to recreate that setup.
 
-- [ ] **Not tested (live visual):** Switch workspaces and focus a window with a
+- [x] **Pass (user-confirmed, live visual):** Switch workspaces and focus a window with a
   long title. Check that the focused workspace, Power menu, status controls,
   Bluetooth, Diagnostics, calendar name, and glyph stay legible.
 - [x] **Pass (live):** Hover for the tooltip and open the calendar inset. Check
@@ -50,8 +50,8 @@ alongside the stock bar; don't start a second bar to recreate that setup.
 **Live result:** Hover, click, visual legibility, and Escape passed for the
 Tzolk’in inset (inset matched bar date; second launch focused the same inset).
 Single top ChaacUX Waybar instance confirmed running on 29 November 2026 with
-no stock Waybar running. Workspace-switch + long-title legibility, fresh login,
-and rollback remain **not tested**.
+no stock Waybar running. The user confirmed workspace-switch and long-title
+legibility. Fresh login and rollback remain **not tested**.
 
 **Checkout result (29 Nov 2026):**
 - **Pass:** 9/9 `components/tzolkin` tests and 16/16 `components/diagnostics`
@@ -95,13 +95,15 @@ than substituting a Git checkout.
    and [`power_actions.py`](components/diagnostics/power_actions.py), and wired
    into the far left of [`config/waybar/config.json`](config/waybar/config.json).
    - Solid copper button with accessible **Power menu** label; shows **Lock**,
-     **Log out**, **Restart**, and **Shut down** without performing an action.
+     **Log out**, **Restart**, and **Shut down** without performing an action
+     just by opening the menu.
    - Log out, Restart, and Shut down require individual confirmation with
      **Cancel** focused and **Escape** dismissal; nested preview stays inert
      even in `--live-layout` mode; idle inhibitor remains separate.
 3. **Three Realms — watcher & nested preview ready; live activation gated:**
-   - **Baseline Earth check (not tested live yet):** Confirm `earth_realm.py`
-     override and restore on workspace 2 vs workspace 1 via `parra state`.
+   - **Baseline Earth check (pass, live):** On `HDMI-A-1`, entering workspace 2
+     applied `earth-panorama.png`; returning to workspace 1 restored
+     `heaven.jpg`. The Parra process and saved state stayed unchanged.
    - **Artwork & provenance policy:** Local artwork under
      `~/Downloads/ChaacUX-Three-Realms/` (and `~/.config/niri/assets/`) stays
      outside Git; `README.txt` declares no redistribution license, so assets
@@ -120,6 +122,11 @@ than substituting a Git checkout.
      compares the 3 baked Earth frames. Live activation in
      `~/.config/niri/config.kdl` (and optional `~/.config/parra/niri.toml`
      update) remains gated behind explicit approval, backup, and rollback.
+   - **Nested verification (30 Nov 2026):** The default preview rendered three
+     distinct realm wallpapers and the workspace 4 fallback. Returning to
+     workspace 4 restored the same private saved image both times. Closing
+     the preview cleaned up private Parra and left the live session unchanged.
+     All 13 wallpaper tests passed, including cleanup after a readiness timeout.
    - **Optional future pack — Wacah Chan:** Treat Wacah Chan as an optional
      realm theme pack, not a workstation installer. Preview named palettes and
      Waybar styles from explicit paths before considering workspace-driven
