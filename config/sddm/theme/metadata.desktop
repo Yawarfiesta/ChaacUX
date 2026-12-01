@@ -1,0 +1,11 @@
+[SddmGreeterTheme]
+Name=ChaacUX Three Realms
+Description=One login scene with Celestial, Terrestrial, and Xibalba palettes
+Author=ChaacUX
+Type=sddm-theme
+Theme-Id=chaacux-three-realms
+Version=0.1
+Theme-API=2.0
+QtVersion=6
+MainScript=Main.qml
+ConfigFile=theme.conf

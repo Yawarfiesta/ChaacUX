@@ -5,6 +5,11 @@ Fedora and Niri are the reference setup; GNOME remains the fallback.
 
 See the [roadmap](ROADMAP.md) for the next milestone and what remains unverified.
 
+## Three Realms SDDM candidate
+
+The [Qt 6 greeter and standalone preview](config/sddm/README.md) share one
+layout with three realm palettes. Review them without changing GDM.
+
 ## Xibalba v0.1 for Ghostty
 
 [`themes/palette.toml`](themes/palette.toml) defines the shared ChaacUX colors.
