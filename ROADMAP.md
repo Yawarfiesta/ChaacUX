@@ -11,7 +11,7 @@ toolchain and checks. A checked-in configuration is not proof that it is active.
 | --- | --- |
 | Terminal | The [Xibalba theme and isolated Ghostty preview](README.md#xibalba-v01-for-ghostty) and [Niri shortcut](config/niri/terminal.kdl) are checked in. Chaac Assist records a config check and a preview smoke test, not a normal work trial. |
 | Bar | [Waybar v0.1](config/waybar/README.md) integrates the Tzolk’in indicator and GTK inset, [Diagnostics and Bluetooth dropdowns](components/diagnostics/README.md), and the far-left copper **Power menu** (inert preview + live confirmed actions). Fresh login and rollback remain open. |
-| Wallpaper | The [Three Realms watcher](config/wallpaper/three-realms.md) is live with fit framing and reduced-motion Parra settings. It replaces the [Earth-only watcher](config/wallpaper/earth-realm.md); the separate `swaybg` Overview backdrop remains unchanged. The [Three Realms preview tools](components/realm-preview/README.md) remain available for isolated comparison. |
+| Wallpaper | The [layered Three Realms landscape](config/wallpaper/three-realms.md#layered-landscape) is live on `HDMI-A-1`. The composite watcher and Parra provide the fallback, and `swaybg` provides the Overview backdrop. The [preview tools](components/realm-preview/README.md) support isolated comparison. |
 | Layout | The [Niri column separation preview](config/niri/README.md) (`column-gutters.kdl`, `columns-preview.sh`) is checked in as an isolated nested comparison, separate from wallpaper switching. |
 
 On 29 November 2026, the live Niri session was observed running one ChaacUX
@@ -131,6 +131,11 @@ than substituting a Git checkout.
      workspace 4 restored the recorded `heaven.jpg`, and returning to
      workspace 1 reapplied Celestial. Saved Parra state, Waybar, and the Overview
      backdrop stayed unchanged. Fresh-login startup and rollback are untested.
+   - **Layered landscape (1 Dec 2026):** Validated the Niri backup and the
+     startup configuration for `HDMI-A-1`. The animated surface appeared
+     on workspaces 1–3 and hid on workspace 4, where Parra restored
+     `heaven.jpg`. The original focus, Parra saved state, Waybar, and
+     Overview surface were preserved. Fresh-login startup remains untested.
    - **Optional future pack — Wacah Chan:** Treat Wacah Chan as an optional
      realm theme pack, not a workstation installer. Preview named palettes and
      Waybar styles from explicit paths before considering workspace-driven
