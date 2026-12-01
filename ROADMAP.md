@@ -41,17 +41,23 @@ alongside the stock bar; don't start a second bar to recreate that setup.
   checkout root. Review the candidate configuration, runtime dependencies,
   glyph assets and credits together. Keep the unresolved Imix provenance
   question visible in the decision.
-- [ ] **Not tested (separate approval required):** Verify that a fresh Niri
-  login starts exactly one intended bar. Verify rollback separately: back up
-  the effective Niri config, validate the known-good rollback config before
-  applying it, and confirm the stock bar returns and the session is usable.
-  Preserve the GNOME fallback.
+- [ ] **Not tested (repeat login):** The current Niri login and its single
+  ChaacUX Waybar started together, and the user confirmed the bar displays
+  correctly. A separate sign-out and sign-in was not observed.
+- [x] **Pass (live Waybar-only rollback, 1 Dec 2026):** Backed up the active
+  Niri config and validated a temporary variant that changed only the Waybar
+  startup entry. Loaded the variant in the current session and verified that
+  exactly one stock Waybar process and surface stayed up for 15 seconds.
+  Reloaded the original config and restored one ChaacUX bar with its three
+  panel servers. The Niri and wallpaper processes stayed running, the startup
+  file was unchanged, and GNOME was untouched. This was a process and
+  compositor-surface check, not a manual stock-bar usability test.
 
 **Live result:** Hover, click, visual legibility, and Escape passed for the
 Tzolk’in inset (inset matched bar date; second launch focused the same inset).
 Single top ChaacUX Waybar instance confirmed running on 29 November 2026 with
 no stock Waybar running. The user confirmed workspace-switch and long-title
-legibility. Fresh login and rollback remain **not tested**.
+legibility.
 
 **Checkout result (29 Nov 2026):**
 - **Pass:** 9/9 `components/tzolkin` tests and 16/16 `components/diagnostics`
