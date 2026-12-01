@@ -16,8 +16,8 @@ from tzolkin import GMT_CORRELATION, calculate, oslo_today
 from waybar import GLYPHS, glyph_entry, glyph_preview
 
 GLYPH_SIZE = 120
-TOP_GAP = 44  # 34 logical px for the Waybar plus clearance.
-EDGE_GAP = 8
+BAR_CLEARANCE = 6
+EDGE_GAP = 12
 
 
 def glyph_widget(entry, name):
@@ -73,7 +73,8 @@ def place_below_bar(window):
     GtkLayerShell.set_layer(window, GtkLayerShell.Layer.OVERLAY)
     GtkLayerShell.set_anchor(window, GtkLayerShell.Edge.TOP, True)
     GtkLayerShell.set_anchor(window, GtkLayerShell.Edge.RIGHT, True)
-    GtkLayerShell.set_margin(window, GtkLayerShell.Edge.TOP, TOP_GAP)
+    GtkLayerShell.set_exclusive_zone(window, 0)
+    GtkLayerShell.set_margin(window, GtkLayerShell.Edge.TOP, BAR_CLEARANCE)
     GtkLayerShell.set_margin(window, GtkLayerShell.Edge.RIGHT, EDGE_GAP)
     GtkLayerShell.set_keyboard_mode(window, GtkLayerShell.KeyboardMode.ON_DEMAND)
 

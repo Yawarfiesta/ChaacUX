@@ -3,7 +3,7 @@
   "layer": "top",
   "position": "top",
   "exclusive": true,
-  "height": 34,
+  "height": 44,
   "fixed-center": true,
   "modules-left": ["custom/power-menu", "niri/workspaces"],
   "modules-center": ["niri/window"],

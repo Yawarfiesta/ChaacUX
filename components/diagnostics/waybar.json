@@ -3,7 +3,7 @@
   "layer": "top",
   "position": "top",
   "exclusive": true,
-  "height": 34,
+  "height": 44,
   "modules-left": ["custom/power-menu", "niri/workspaces"],
   "modules-right": [
     "custom/preview-idle", "custom/preview-audio", "custom/preview-network",
