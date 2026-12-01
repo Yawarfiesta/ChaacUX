@@ -48,6 +48,12 @@ python3 -B config/wallpaper/three_realms.py --check
 # Preview with reduced motion (default) and fit framing
 python3 -B config/wallpaper/preview_realms.py
 
+# Render all three realms from their local scenes
+python3 -B config/wallpaper/preview_realms.py --layered-realms
+
+# Animate the real PNG layers in nested Niri
+python3 -B config/wallpaper/preview_realms.py --layered-realms --animate-pan
+
 # Render workspace 2 from the local Terrestrial scene
 python3 -B config/wallpaper/preview_realms.py \
   --terrestrial-scene "$HOME/Downloads/ChaacUX-Three-Realms/terrestrial"
@@ -62,19 +68,27 @@ python3 -B config/wallpaper/preview_realms.py --framing native --live-motion
 Inside the nested Niri window, use **Alt+1** (Celestial), **Alt+2**
 (Terrestrial), **Alt+3** (Xibalba), **Alt+4** (Fallback — verifies
 `parra restore` back to a saved obsidian image), and **Alt+Up/Down**. Close the
-window or press **Alt+Shift+Q** to exit. The preview uses a private Parra
-socket, state, and cache and never modifies the live session, live Parra state,
-or `earth_realm.py`.
+window or press **Alt+Shift+Q** to exit. The Parra modes use a private socket,
+state, and cache. All preview modes run inside nested Niri.
 
-With `--terrestrial-scene`, workspace 2 starts at the center frame.
-Use **Alt+Left/Right** to step through the left, center, and right frames.
-The position stops at either end and is remembered when you change realms
-with **Alt+Up/Down**. The preview swaps baked frames in place.
-The directory must contain `scene.toml` with three distinct PNG layers at
-the declared dimensions, ordered back to front with an opaque base.
-The preview applies its usual framing to each frame and stores them in its
-temporary directory. Close the window to remove them. Omit the option
-to preview the configured composites.
+With `--layered-realms`, workspaces 1–3 use the `scene.toml` beside each
+configured image. With `--terrestrial-scene DIR`, only workspace 2 uses the
+scene from `DIR`. Each scene needs three distinct PNG layers at the declared
+dimensions, ordered back to front with an opaque base.
+
+Each layered realm starts at its center frame. Use **Alt+Left/Right** to step
+through the visible realm's left, center, and right frames. Positions stop
+at either end and are remembered independently when you move between realms
+with **Alt+Up/Down**. The preview swaps baked frames in place and removes
+them when you close the window. Run without either scene option to preview
+the configured composites.
+
+`--animate-pan` selects a private GTK 3 layer-shell renderer. It eases each
+horizontal step over 360 ms, draws the three PNGs independently at their
+declared depths, and returns to the obsidian background on workspace 4.
+Use `--layered-realms` alone or with `--reduced-motion` for instant baked
+steps through Parra. The animated mode needs the same GTK 3, GI, Cairo, and
+GtkLayerShell runtime used by the desktop panels.
 
 ## Automated tests
 

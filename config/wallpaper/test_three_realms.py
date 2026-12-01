@@ -13,6 +13,7 @@ from PIL import Image
 
 import preview_realms
 import three_realms
+from animated_preview import PAN_DURATION_US, Pan, scene_viewport
 
 HERE = Path(__file__).resolve().parent
 
@@ -133,18 +134,18 @@ class LayeredPreviewTests(unittest.TestCase):
         foreground.paste((0, 0, 255, 255), (40, 0, 60, 20))
         foreground.save(self.scene / "foreground.png")
 
-    def write_scene(self, *files, shift=0):
+    def write_scene(self, *files, shift=0, folder=None):
         content = f"[scene]\nwidth = 60\nheight = 20\nmax_shift_px = {shift}\n"
         for file in files:
             content += f'\n[[layers]]\nfile = "{file}"\ndepth = 0.5\nopacity = 1.0\n'
-        (self.scene / "scene.toml").write_text(content)
+        ((folder or self.scene) / "scene.toml").write_text(content)
 
     def test_scene_replaces_only_workspace_two_with_fitted_layers_in_order(self):
         self.write_scene("background.png", "architecture.png", "foreground.png")
         original, original_frames = preview_realms.prepare_preview_images(self.config, None, self.private)
         images, frames = preview_realms.prepare_preview_images(self.config, self.scene, self.private)
-        self.assertEqual(original_frames, ())
-        self.assertEqual(images[2], frames[1])
+        self.assertEqual(original_frames, {})
+        self.assertEqual(images[2], frames[2][1])
         self.assertEqual(images.keys(), original.keys())
         self.assertEqual(images[1], original[1])
         self.assertEqual(images[3], original[3])
@@ -158,31 +159,67 @@ class LayeredPreviewTests(unittest.TestCase):
     def test_scene_prepares_three_distinct_positions(self):
         self.write_scene("background.png", "architecture.png", "foreground.png", shift=4)
         images, frames = preview_realms.prepare_preview_images(self.config, self.scene, self.private)
-        self.assertEqual(images[2], frames[1])
-        self.assertEqual(len({path.read_bytes() for path in frames}), 3)
+        self.assertEqual(images[2], frames[2][1])
+        self.assertEqual(len({path.read_bytes() for path in frames[2]}), 3)
 
-    def test_horizontal_commands_preserve_workspace_mapping_and_clamp(self):
-        frames = tuple(Path(name) for name in ("left", "center", "right"))
-        images = {1: Path("celestial"), 2: frames[1], 3: Path("xibalba")}
+    def test_all_realms_start_at_center_with_distinct_positions(self):
+        files = ("background.png", "architecture.png", "foreground.png")
+        for realm in ("celestial", "terrestrial", "xibalba"):
+            folder = self.scene.parent / realm
+            for file in files:
+                if folder != self.scene:
+                    shutil.copyfile(self.scene / file, folder / file)
+            self.write_scene(*files, shift=4, folder=folder)
+        images, frames = preview_realms.prepare_preview_images(
+            self.config, None, self.private, layered_realms=True
+        )
+        self.assertEqual(images, {idx: frames[idx][1] for idx in (1, 2, 3)})
+        for idx, realm in self.config.workspace_realms.items():
+            self.assertTrue(all(path.name.startswith(realm) for path in frames[idx]))
+            self.assertEqual(len({path.read_bytes() for path in frames[idx]}), 3)
+
+    @patch("three_realms.niri_workspaces")
+    def test_horizontal_commands_follow_active_realm_and_preserve_each_position(self, query):
+        frames = {
+            idx: tuple(Path(f"{idx}-{name}") for name in ("left", "center", "right"))
+            for idx in (1, 2, 3)
+        }
+        images = {idx: positions[1] for idx, positions in frames.items()}
+
         read_fd, write_fd = os.pipe()
         with os.fdopen(read_fd, "rb") as events, os.fdopen(write_fd, "wb", buffering=0) as niri:
+            def activate(idx, *, emit_event=False):
+                def snapshot():
+                    if emit_event:
+                        niri.write(b'{"WorkspaceActivated": {"id": 12}}\n')
+                    return [{"output": "winit", "idx": idx, "is_active": True}]
+
+                query.side_effect = snapshot
+
             control, sender = socket.socketpair(socket.AF_UNIX, socket.SOCK_DGRAM)
             with control, sender:
                 updates = preview_realms.horizontal_updates(events, control, images, frames)
                 self.addCleanup(updates.close)
+                activate(2)
                 sender.send(b"left")
                 next(updates)
-                self.assertEqual(images[2], frames[0])
+                self.assertEqual(images[2], frames[2][0])
+                activate(2, emit_event=True)
                 sender.send(b"left")
-                niri.write(b'{"WorkspaceActivated": {"id": 3}}\n')
                 next(updates)
-                self.assertEqual(images[2], frames[0])
+                self.assertEqual(images[2], frames[2][0])
+                activate(3)
                 sender.send(b"right")
                 next(updates)
-                self.assertEqual(images[2], frames[1])
+                self.assertEqual(images[3], frames[3][2])
+                activate(4, emit_event=True)
                 sender.send(b"right")
                 next(updates)
-                self.assertEqual(images, {1: Path("celestial"), 2: frames[2], 3: Path("xibalba")})
+                self.assertEqual(images, {1: frames[1][1], 2: frames[2][0], 3: frames[3][2]})
+                activate(2)
+                sender.send(b"right")
+                next(updates)
+                self.assertEqual(images, {1: frames[1][1], 2: frames[2][1], 3: frames[3][2]})
 
     def test_scene_requires_three_distinct_png_layers(self):
         Image.new("RGB", (60, 20)).save(self.scene / "foreground.jpg")
@@ -204,6 +241,35 @@ class LayeredPreviewTests(unittest.TestCase):
         Image.new("RGB", (20, 20)).save(self.scene / "foreground.png")
         with self.assertRaisesRegex(ValueError, "expected"):
             preview_realms.prepare_preview_images(self.config, self.scene, self.private)
+
+
+class AnimatedPreviewTests(unittest.TestCase):
+    def test_pan_reverses_from_the_current_interpolated_position(self):
+        pan = Pan()
+        self.assertTrue(pan.step(1, 0))
+        halfway = PAN_DURATION_US // 2
+        self.assertAlmostEqual(pan.position(halfway), 0.5)
+        self.assertFalse(pan.step(1, halfway))
+        self.assertTrue(pan.step(-1, halfway))
+        self.assertAlmostEqual(pan.position(halfway), 0.5)
+        self.assertEqual(pan.position(halfway + PAN_DURATION_US), 0)
+        self.assertFalse(pan.moving(halfway + PAN_DURATION_US))
+
+    def test_fit_centers_the_panorama_in_the_configured_canvas(self):
+        self.assertEqual(
+            scene_viewport((300, 100), (1920, 1080), (960, 540), "fit"),
+            (0, 110, 3.2),
+        )
+        self.assertEqual(
+            scene_viewport((300, 100), (1920, 1080), (960, 540), "native"),
+            (-330, 0, 5.4),
+        )
+
+    def test_animated_preview_requires_layered_realms_and_excludes_reduced_motion(self):
+        self.assertTrue(preview_realms.parse_args(["--layered-realms", "--animate-pan"]).animate_pan)
+        for args in (["--animate-pan"], ["--layered-realms", "--animate-pan", "--reduced-motion"]):
+            with self.subTest(args=args), self.assertRaises(SystemExit):
+                preview_realms.parse_args(args)
 
 
 class TransitionPlannerTests(unittest.TestCase):
