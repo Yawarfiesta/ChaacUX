@@ -10,8 +10,8 @@ toolchain and checks. A checked-in configuration is not proof that it is active.
 | Area | Status |
 | --- | --- |
 | Terminal | The [Xibalba theme and isolated Ghostty preview](README.md#xibalba-v01-for-ghostty) and [Niri shortcut](config/niri/terminal.kdl) are checked in. Chaac Assist records a config check and a preview smoke test, not a normal work trial. |
-| Bar | [Waybar v0.1](config/waybar/README.md) integrates the Tzolk’in indicator and GTK inset, [Diagnostics and Bluetooth dropdowns](components/diagnostics/README.md), and the far-left copper **Power menu** (inert preview + live confirmed actions). Fresh login and rollback remain open. |
-| Wallpaper | The [layered Three Realms landscape](config/wallpaper/three-realms.md#layered-landscape) is live on `HDMI-A-1`. The composite watcher and Parra provide the fallback, and `swaybg` provides the Overview backdrop. The [preview tools](components/realm-preview/README.md) support isolated comparison. |
+| Bar | [Waybar v0.1](config/waybar/README.md) integrates the Tzolk’in indicator and GTK inset, [Diagnostics and Bluetooth dropdowns](components/diagnostics/README.md), and the far-left copper **Power menu** (inert preview + live confirmed actions). The repeat desktop login, live Waybar rollback, and nested startup rehearsals passed. |
+| Wallpaper | The [layered Three Realms landscape](config/wallpaper/three-realms.md#layered-landscape) is live on `HDMI-A-1`, with a [focus-following Overview backdrop](config/wallpaper/three-realms.md#focus-following-overview). The composite watcher and Parra provide the workspace fallback. The [preview tools](components/realm-preview/README.md) support isolated comparison. |
 | Layout | The [Niri column separation preview](config/niri/README.md) (`column-gutters.kdl`, `columns-preview.sh`) is checked in as an isolated nested comparison, separate from wallpaper switching. |
 
 On 29 November 2026, the live Niri session was observed running one ChaacUX
@@ -20,10 +20,9 @@ and `panel.py` servers active), `earth_realm.py`, `parra daemon` (0.2.1,
 `heaven.jpg` saved default), and `swaybg` (`terrestrial/composite.png` in
 Overview). The active `~/.config/niri/config.kdl`, its rollback backup
 (`config.kdl.pre-chaacux-waybar.y1n9ny4t`), and the repository’s
-`niri-config.candidate.kdl` all passed `niri validate -c`. Fresh login and
-rollback were not tested.
+`niri-config.candidate.kdl` all passed `niri validate -c`.
 
-## Next: accept Waybar and Tzolk’in
+## Waybar and Tzolk’in acceptance
 
 Use the current **top** bar and confirm what's running before testing. The
 older `docs/plans/waybar-tzolkin-preview.md` describes a bottom-bar preview
@@ -41,9 +40,15 @@ alongside the stock bar; don't start a second bar to recreate that setup.
   checkout root. Review the candidate configuration, runtime dependencies,
   glyph assets and credits together. Keep the unresolved Imix provenance
   question visible in the decision.
-- [ ] **Not tested (repeat login):** The current Niri login and its single
-  ChaacUX Waybar started together, and the user confirmed the bar displays
-  correctly. A separate sign-out and sign-in was not observed.
+- [x] **Pass (user-confirmed repeat login):** The user confirmed the bar and
+  Tzolk’in inset worked after signing back in to Niri.
+- [x] **Pass (nested startup rehearsal, 1 Dec 2026):** Started two isolated
+  Niri sessions using the active configuration’s Waybar startup entry, each
+  with a private session bus and inert Power menu. Each launch produced one
+  `chaacux` top surface, one Waybar process, and one of each panel server
+  (Power, Bluetooth, Diagnostics), stable for 15 seconds. The nested bar
+  and panel processes exited with each rehearsal. The same live processes
+  and Niri surfaces were present before and after.
 - [x] **Pass (live Waybar-only rollback, 1 Dec 2026):** Backed up the active
   Niri config and validated a temporary variant that changed only the Waybar
   startup entry. Loaded the variant in the current session and verified that
@@ -136,12 +141,26 @@ than substituting a Git checkout.
      `HDMI-A-1`, workspaces 1–3 loaded Celestial, Terrestrial, and Xibalba,
      workspace 4 restored the recorded `heaven.jpg`, and returning to
      workspace 1 reapplied Celestial. Saved Parra state, Waybar, and the Overview
-     backdrop stayed unchanged. Fresh-login startup and rollback are untested.
+     backdrop stayed unchanged. This run did not test fresh-login startup or
+     rollback.
    - **Layered landscape (1 Dec 2026):** Validated the Niri backup and the
      startup configuration for `HDMI-A-1`. The animated surface appeared
      on workspaces 1–3 and hid on workspace 4, where Parra restored
      `heaven.jpg`. The original focus, Parra saved state, Waybar, and
-     Overview surface were preserved. Fresh-login startup remains untested.
+     Overview surface were preserved.
+   - **Fresh login (pass, user-confirmed, 1 Dec 2026):** The read-only
+     preflight confirmed the current Niri login loaded the active config and
+     had one composite watcher, one layered renderer, one Parra daemon, one
+     Overview `swaybg`, and one top ChaacUX Waybar with its three panel servers.
+     The user confirmed the fresh-login checklist passed. Three Realms
+     rollback was not exercised.
+   - **Focus-following Overview (1 Dec 2026):** Nested Niri showed Celestial,
+     Terrestrial, Xibalba, and `heaven.jpg` as focus moved through workspaces
+     1–4 while Overview stayed open. Manual pan still moved only the
+     workspace landscape. Activated the new backdrop on `HDMI-A-1` without
+     signing out; Waybar, the composite watcher, and Parra stayed running,
+     and saved Parra state was unchanged. The pre-Overview config was backed
+     up and validated; rollback was not exercised.
    - **Optional future pack — Wacah Chan:** Treat Wacah Chan as an optional
      realm theme pack, not a workstation installer. Preview named palettes and
      Waybar styles from explicit paths before considering workspace-driven

@@ -64,7 +64,8 @@ def draw_scene(context, size, shift, layers, position, viewport):
     context.restore()
 
 
-def run(config, folders, control, active_workspace, *, live_geometry=None, animate=True):
+def run(config, folders, control, active_workspace, *, live_geometry=None, animate=True,
+        overview_fallback=None):
     import cairo
     import gi
 
@@ -110,34 +111,54 @@ def run(config, folders, control, active_workspace, *, live_geometry=None, anima
     background = Gdk.RGBA()
     background.parse(config.canvas_color)
 
-    window = Gtk.Window()
-    GtkLayerShell.init_for_window(window)
+    def make_canvas(namespace, layer):
+        window = Gtk.Window()
+        GtkLayerShell.init_for_window(window)
+        GtkLayerShell.set_namespace(window, namespace)
+        GtkLayerShell.set_layer(window, layer)
+        if monitor is not None:
+            GtkLayerShell.set_monitor(window, monitor)
+        edge_type = GtkLayerShell.Edge
+        for edge in (edge_type.TOP, edge_type.RIGHT, edge_type.BOTTOM, edge_type.LEFT):
+            GtkLayerShell.set_anchor(window, edge, True)
+        GtkLayerShell.set_exclusive_zone(window, -1)
+        window.connect("realize", lambda widget: widget.get_window().input_shape_combine_region(cairo.Region(), 0, 0))
+        drawing = Gtk.DrawingArea()
+        window.add(drawing)
+        return window, drawing
+
     if monitor is None:
-        GtkLayerShell.set_namespace(window, "chaacux-landscape-preview")
-        GtkLayerShell.set_layer(window, GtkLayerShell.Layer.BACKGROUND)
+        window, drawing = make_canvas("chaacux-landscape-preview", GtkLayerShell.Layer.BACKGROUND)
     else:
-        GtkLayerShell.set_namespace(window, "chaacux-landscape")
-        GtkLayerShell.set_monitor(window, monitor)
-        GtkLayerShell.set_layer(window, GtkLayerShell.Layer.BOTTOM)
-    edge_type = GtkLayerShell.Edge
-    for edge in (edge_type.TOP, edge_type.RIGHT, edge_type.BOTTOM, edge_type.LEFT):
-        GtkLayerShell.set_anchor(window, edge, True)
-    GtkLayerShell.set_exclusive_zone(window, -1)
-    window.connect("realize", lambda widget: widget.get_window().input_shape_combine_region(cairo.Region(), 0, 0))
-    drawing = Gtk.DrawingArea()
-    window.add(drawing)
+        window, drawing = make_canvas("chaacux-landscape", GtkLayerShell.Layer.BOTTOM)
+
+    backdrop = backdrop_drawing = fallback = None
+    if overview_fallback is not None:
+        try:
+            fallback = GdkPixbuf.Pixbuf.new_from_file(str(overview_fallback))
+        except GLib.Error as error:
+            raise ValueError(f"Cannot load Overview fallback: {error.message}") from error
+        backdrop, backdrop_drawing = make_canvas("chaacux-realm-overview", GtkLayerShell.Layer.BACKGROUND)
 
     workspace = active_workspace()
     tick_id = None
 
-    def draw(widget, context):
+    def draw(widget, context, *, overview=False):
         Gdk.cairo_set_source_rgba(context, background)
         context.paint()
+        output = widget.get_allocated_width(), widget.get_allocated_height()
         if workspace in scenes:
             size, shift, layers = scenes[workspace]
-            output = widget.get_allocated_width(), widget.get_allocated_height()
             viewport = scene_viewport(size, config.canvas_size, output, config.framing)
-            draw_scene(context, size, shift, layers, pans[workspace].position(GLib.get_monotonic_time()), viewport)
+            position = 0.0 if overview else pans[workspace].position(GLib.get_monotonic_time())
+            draw_scene(context, size, shift, layers, position, viewport)
+        elif overview:
+            size = fallback.get_width(), fallback.get_height()
+            x, y, scale = scene_viewport(size, config.canvas_size, output, "native")
+            context.translate(x, y)
+            context.scale(scale, scale)
+            Gdk.cairo_set_source_pixbuf(context, fallback, 0, 0)
+            context.paint()
         return False
 
     def tick(widget, _clock):
@@ -185,10 +206,14 @@ def run(config, folders, control, active_workspace, *, live_geometry=None, anima
         pending = lines.pop()
         if any(three_realms.is_workspace_event(line) for line in lines):
             try:
-                workspace = active_workspace()
+                next_workspace = active_workspace()
             except sp.CalledProcessError:
                 return quit_preview()
-            redraw()
+            if next_workspace != workspace:
+                workspace = next_workspace
+                redraw()
+                if backdrop_drawing is not None:
+                    backdrop_drawing.queue_draw()
         return True
 
     events = sp.Popen(["niri", "msg", "--json", "event-stream"], stdout=sp.PIPE)
@@ -203,12 +228,17 @@ def run(config, folders, control, active_workspace, *, live_geometry=None, anima
         ]
         try:
             drawing.connect("draw", draw)
+            if backdrop is not None:
+                backdrop_drawing.connect("draw", lambda widget, context: draw(widget, context, overview=True))
+                backdrop.show_all()
             redraw()
             Gtk.main()
         finally:
             for source in sources:
                 GLib.source_remove(source)
             window.destroy()
+            if backdrop is not None:
+                backdrop.destroy()
     finally:
         three_realms.stop_process(events)
         events.stdout.close()

@@ -1,5 +1,7 @@
 """Unit and config validation tests for ChaacUX Three Realms wallpaper watcher."""
 
+from contextlib import redirect_stderr, redirect_stdout
+import io
 import os
 from pathlib import Path
 import shutil
@@ -245,6 +247,24 @@ class LayeredPreviewTests(unittest.TestCase):
 
 
 class AnimatedPreviewTests(unittest.TestCase):
+    @patch("live_realms.load_scene")
+    @patch("live_realms.scene_folders")
+    @patch("live_realms.load_config")
+    def test_live_check_decodes_the_optional_overview_fallback(self, _config, folders, load_scene):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        folders.return_value = {1: root / "celestial", 2: root / "terrestrial", 3: root / "xibalba"}
+        fallback = root / "fallback.jpg"
+        with redirect_stdout(io.StringIO()) as output, redirect_stderr(io.StringIO()) as errors:
+            self.assertEqual(live_realms.main(["--check"]), 0)
+            self.assertEqual(load_scene.call_count, 3)
+            self.assertEqual(live_realms.main(["--check", "--overview-fallback", str(fallback)]), 1)
+            fallback.write_bytes(b"not an image")
+            self.assertEqual(live_realms.main(["--check", "--overview-fallback", str(fallback)]), 1)
+            Image.new("RGB", (32, 16), "blue").save(fallback)
+            self.assertEqual(live_realms.main(["--check", "--overview-fallback", str(fallback)]), 0)
+        self.assertIn("Validated Overview fallback", output.getvalue())
+        self.assertIn("cannot identify image file", errors.getvalue())
+
     def test_live_output_geometry_uses_logical_size_and_rejects_disabled_output(self):
         outputs = {"HDMI-A-1": {"logical": {"x": 0, "y": 100, "width": 1536, "height": 864}},
                    "DP-1": {"logical": None}}

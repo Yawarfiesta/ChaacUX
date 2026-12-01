@@ -10,6 +10,8 @@ from pathlib import Path
 import subprocess as sp
 import sys
 
+from PIL import Image
+
 from animated_preview import run
 from preview_realms import active_workspace, niri_outputs, open_pan_control, scene_folders, send_pan
 from three_realms import DEFAULT_CONFIG, expand_path, load_config
@@ -27,7 +29,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", help="Name of the Niri output for the landscape")
     parser.add_argument("--reduced-motion", action="store_true", help="Step between positions without animation")
-    parser.add_argument("--check", action="store_true", help="Validate the three scene manifests and PNG layers")
+    parser.add_argument("--overview-fallback", type=expand_path, metavar="PATH",
+                        help="Enable the realm Overview backdrop, using PATH on unmapped workspaces")
+    parser.add_argument("--check", action="store_true", help="Validate the scenes and any Overview fallback")
     parser.add_argument("--pan", choices=("left", "right"), help=argparse.SUPPRESS)
     parser.add_argument("--config", type=Path, default=expand_path(
         os.environ.get("CHAACUX_REALMS_CONFIG", DEFAULT_CONFIG)
@@ -42,6 +46,10 @@ def main(argv: list[str] | None = None) -> int:
             for folder in scene_folders(config, None, True).values():
                 load_scene(folder, layer_count=3)
                 print(f"Validated {folder / 'scene.toml'}")
+            if args.overview_fallback is not None:
+                with Image.open(args.overview_fallback) as image:
+                    image.load()
+                print(f"Validated Overview fallback {args.overview_fallback}")
             return 0
 
         display = os.environ.get("WAYLAND_DISPLAY")
@@ -65,6 +73,7 @@ def main(argv: list[str] | None = None) -> int:
             return run(
                 config, folders, open_pan_control(stack, path), partial(active_workspace, args.output),
                 live_geometry=geometry, animate=not args.reduced_motion,
+                overview_fallback=args.overview_fallback,
             )
     except (ImportError, OSError, RuntimeError, ValueError, KeyError, TypeError, sp.CalledProcessError) as error:
         print(f"live_realms.py: {error}", file=sys.stderr)

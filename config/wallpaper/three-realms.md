@@ -6,9 +6,8 @@ temporary Parra 0.2.1 overrides (`parra set --no-save --output`). Leaving the
 mapped workspaces (for example, workspace 4+) or stopping the watcher restores
 each output’s recorded Parra wallpaper (`parra restore --output`).
 
-The Overview backdrop remains separate (`swaybg` placed inside Niri’s backdrop
-via `layer-rule`), and Niri layout changes stay separate from wallpaper
-switching.
+The Overview backdrop runs on a separate Niri backdrop surface, and Niri
+layout changes stay separate from wallpaper switching.
 
 ## Artwork and provenance policy
 
@@ -104,8 +103,7 @@ python3 -B -m unittest discover -s config/wallpaper -v
 output. Keep the composite watcher and Parra running underneath. The
 layered surface is visible on workspaces 1–3 and hides on workspace 4 and
 other unmapped workspaces, exposing the saved Parra wallpaper. The layered
-surface is drawn independently of Parra's blur. The swaybg Overview
-backdrop still uses its existing layer rule.
+surface is drawn independently of Parra's blur.
 
 Run `python3 -B config/wallpaper/live_realms.py --check` and confirm the
 output name with `niri msg outputs`. Back up the active Niri configuration,
@@ -127,6 +125,32 @@ shortcuts to change realms. Add `--reduced-motion` to the startup command for
 discrete steps. To roll back, restore the validated Niri backup and send
 `TERM` to the `live_realms.py` instance started for the output. The Parra
 watcher continues to provide the composite wallpapers.
+
+### Focus-following Overview
+
+To replace a fixed `swaybg` Overview backdrop, add `--overview-fallback PATH`
+to the existing `live_realms.py` startup command. Use the absolute path to
+the local fallback image (on the reference setup, Parra's saved `heaven.jpg`).
+The renderer shows a centered, still rendition of the focused workspace's
+realm on the configured output. Workspaces outside 1–3 use the supplied
+image. The manual pan hotkeys continue to move only the workspace landscape.
+
+Include the backdrop rule using the absolute checkout path:
+
+```kdl
+include "/absolute/path/to/chaacux/config/niri/realm-overview.kdl"
+```
+
+Back up the active config. In the candidate, remove only the old Overview
+`swaybg` startup entry and its `place-within-backdrop` rule. Run
+`live_realms.py --check --overview-fallback PATH` and validate the candidate
+with `niri validate -c PATH` before applying it. Restart only `live_realms.py`
+using the updated startup command, then stop the old `swaybg` instance once
+`niri msg layers` shows `chaacux-realm-overview`.
+
+**Rollback:** Restore the validated pre-Overview Niri config, restart
+`live_realms.py` without `--overview-fallback`, and start the original
+`swaybg` command. Leave the composite watcher, Parra, and Waybar running.
 
 ### Composite watcher
 
