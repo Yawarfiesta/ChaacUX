@@ -22,7 +22,12 @@ shows idle inhibition, audio and microphone levels, network status, the tray,
 Bluetooth, Diagnostics, the Tzolk’in date, and the clock. Click the audio
 levels to open the installed `pavucontrol` mixer.
 
-The far-left **Power menu** locks with `swaylock`. Log out ends the current
+The three bar sections and both medallions cast the same hard black shadow
+2 px down and to the right on a diagonal.
+
+The far-left **Power menu** opens from a dark, copper-tinted medallion with a
+limestone ⏻ symbol and a black shadow over the copper backing.
+Its Lock action uses `swaylock`. Log out ends the current
 Niri session; Restart and Shut down request systemd’s normal power actions
 without overriding inhibitors. Each of those three requires its own
 confirmation, with **Cancel** focused by default. The nested preview never
@@ -36,8 +41,11 @@ Niri session. Use the [nested live-layout preview](../../components/diagnostics/
 to test changes without reloading your live bar.
 
 The Tzolk’in indicator polls the [standalone calculator](../../components/tzolkin/README.md)
-every 30 seconds. The number, name, and 24 px day sign update together
-after Oslo midnight. The copper glyph has a transparent background.
+every 30 seconds. The number, name, and 32 px limestone day sign update
+together after Oslo midnight. The day sign sits in a 40 px circle with a
+2 px copper rim that extends below the visible bar. The fill fades from
+copper-tinted obsidian on the right to obsidian on the left. Waybar reserves
+52 px so the rim stays visible and clickable.
 The tooltip shows the civil date, name convention,
 GMT correlation, and glyph credit. If the glyph is unavailable, the text
 stays visible. If the command fails, Waybar hides the indicator.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 from datetime import date
 from html import escape
 import json
@@ -20,10 +21,11 @@ def glyph_entry(name: str, glyphs: Path) -> dict:
         return {}
 
 
-def glyph_preview(name: str, glyphs: Path) -> Path | None:
+def glyph_preview(name: str, glyphs: Path, *, limestone: bool = False) -> Path | None:
+    size, color = ("64", "limestone") if limestone else ("24", "copper")
     try:
-        preview_name = Path(glyph_entry(name, glyphs)["previews"]["24"]).name
-        path = (glyphs / "png/24-copper" / preview_name).resolve()
+        preview_name = Path(glyph_entry(name, glyphs)["previews"][size]).name
+        path = (glyphs / "png" / f"{size}-{color}" / preview_name).resolve()
         # Waybar reads this path literally from a directive in Pango markup.
         if (
             path.is_relative_to(glyphs.resolve())
@@ -36,14 +38,15 @@ def glyph_preview(name: str, glyphs: Path) -> Path | None:
     return None
 
 
-def payload(day: date, glyphs: Path = GLYPHS) -> dict[str, str]:
+def payload(day: date, glyphs: Path = GLYPHS, *, limestone: bool = False) -> dict[str, str]:
     number, name = calculate(day)
     text = escape(f"{number} {name}")
     tooltip = f"{day.isoformat()} (Europe/Oslo)\nYucatec Mayan (Smithsonian NMAI)\nGMT {GMT_CORRELATION}"
-    image = glyph_preview(name, glyphs)
+    image = glyph_preview(name, glyphs, limestone=limestone)
     if image is not None:
         text = rf"\0icon\1f{image}\n" + text
-        tooltip += "\nGlyph: Bluebalam, after CJLL Wright · copper recolor · CC BY-SA 4.0"
+        color = "limestone" if limestone else "copper"
+        tooltip += f"\nGlyph: Bluebalam, after CJLL Wright · {color} recolor · CC BY-SA 4.0"
     result = {"text": text, "tooltip": escape(tooltip)}
     if image is None:
         result["class"] = "glyph-unavailable"
@@ -51,7 +54,10 @@ def payload(day: date, glyphs: Path = GLYPHS) -> dict[str, str]:
 
 
 def main() -> None:
-    print(json.dumps(payload(oslo_today())))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--limestone", action="store_true", help="use the larger limestone glyph")
+    args = parser.parse_args()
+    print(json.dumps(payload(oslo_today(), limestone=args.limestone)))
 
 
 if __name__ == "__main__":

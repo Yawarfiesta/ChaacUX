@@ -48,10 +48,10 @@ At 24 px on the light backdrop, the outlines remain visible, but fine
 interior strokes in denser signs such as Chikchan, Men, and Kawak are
 harder to distinguish. The 64 px previews retain more of that detail.
 
-The Waybar variants in `png/24-copper/` replace the black RGB values
-with ChaacUX copper (`#C48B59`) and preserve every alpha value, including
-the fully transparent background and antialiased edges. Each variant
-shares the basename of its manifest-listed 24 px preview. The PNG metadata
-retains the creators, source page, license, and modification notice.
-These recolors are provided under CC BY-SA 4.0. The Imix font provenance
-remains unresolved.
+The Waybar indicator displays variants from `png/64-limestone/` at 32 px.
+They use ChaacUX limestone (`#E5DDC9`) and preserve the alpha channel of
+the manifest-listed 64 px previews. The copper variants in `png/24-copper/`
+use `#C48B59` and preserve the alpha channel of the 24 px previews. Each
+recolor retains its source basename and includes the creators, source
+page, license, and modification notice in its PNG metadata. These recolors
+are provided under CC BY-SA 4.0. The Imix font provenance remains unresolved.

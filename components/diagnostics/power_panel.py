@@ -12,8 +12,8 @@ LIVE_NOTICE = "Log out, restart, and shut down require confirmation."
 
 class PowerMenu(Dropdown):
     def __init__(self):
-        # The 100 px tab starts after the left group’s 10 px margin and 1 px border.
-        super().__init__("power-menu", "Power menu", 61,
+        # Center the 40 px medallion after the group margin, border, and inset.
+        super().__init__("power-menu", "Power menu", 34,
                          edge=GtkLayerShell.Edge.LEFT, minimum_margin=11)
         self.tab_text = "⏻ Power menu"
         self.selected = None

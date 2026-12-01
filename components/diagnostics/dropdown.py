@@ -14,7 +14,7 @@ from gi.repository import Gdk, Gio, GLib, Gtk, GtkLayerShell
 
 SIGNAL_PATH = "/org/chaacux/WaybarDropdown"
 SIGNAL_INTERFACE = "org.chaacux.WaybarDropdown"
-# Status-group right inset (10 + 1), trailing slots (112 + 94),
+# Status-group right inset (10 + 1), trailing slots (128 + 78),
 # and half of the 100 px Diagnostics tab. See config/waybar/style.css.
 DIAGNOSTICS_CENTER_FROM_RIGHT = 267
 

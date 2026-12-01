@@ -3,7 +3,7 @@
   "layer": "top",
   "position": "top",
   "exclusive": true,
-  "height": 44,
+  "height": 52,
   "fixed-center": true,
   "modules-left": ["custom/power-menu", "niri/workspaces"],
   "modules-center": ["niri/window"],
@@ -15,12 +15,13 @@
     "format": "{index}"
   },
   "custom/power-menu": {
+    "format": "⏻",
+    "tooltip-format": "Power menu",
     "exec": "exec /usr/bin/env CHAACUX_POWER_ACTIONS=live /usr/bin/python3 -B \"${CHAACUX_ROOT:-$HOME/Projects/chaacux}/components/diagnostics/power_panel.py\" --serve",
     "on-click": "/usr/bin/python3 -B \"${CHAACUX_ROOT:-$HOME/Projects/chaacux}/components/diagnostics/power_panel.py\" --toggle",
     "return-type": "json",
     "restart-interval": 2,
-    "exec-on-event": false,
-    "tooltip": false
+    "exec-on-event": false
   },
   "niri/window": {
     "format": "{title}",
@@ -69,14 +70,14 @@
     "tooltip": false
   },
   "custom/tzolkin": {
-    "exec": "/usr/bin/python3 -B \"${CHAACUX_ROOT:-$HOME/Projects/chaacux}/components/tzolkin/waybar.py\"",
+    "exec": "/usr/bin/python3 -B \"${CHAACUX_ROOT:-$HOME/Projects/chaacux}/components/tzolkin/waybar.py\" --limestone",
     "interval": 30,
     "hide-empty-text": true,
     "return-type": "json",
     "icon": true,
     "swap-icon-label": true,
-    "icon-size": 24,
-    "icon-spacing": 4,
+    "icon-size": 32,
+    "icon-spacing": 3,
     "max-length": 14,
     "on-click": "/usr/bin/python3 -B \"${CHAACUX_ROOT:-$HOME/Projects/chaacux}/components/tzolkin/popup.py\"",
     "exec-on-event": false

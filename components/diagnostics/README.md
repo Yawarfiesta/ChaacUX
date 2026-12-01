@@ -21,7 +21,7 @@ with connection status and battery percentage when BlueZ reports it.
 It updates while open. Opening either tab closes the other. The preview
 does not scan, pair, disconnect, or change Bluetooth settings.
 
-The copper **Power menu** tab is at the far left in both preview modes.
+The dark ⏻ **Power menu** medallion sits over copper at the far left in both preview modes.
 **Lock**, **Log out**, **Restart**, and **Shut down** are all inert.
 The last three open individual confirmations, with focus on **Cancel**.
 **Cancel** or **Escape** returns to the menu without running anything.

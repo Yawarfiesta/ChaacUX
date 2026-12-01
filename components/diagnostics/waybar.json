@@ -3,7 +3,7 @@
   "layer": "top",
   "position": "top",
   "exclusive": true,
-  "height": 44,
+  "height": 52,
   "modules-left": ["custom/power-menu", "niri/workspaces"],
   "modules-right": [
     "custom/preview-idle", "custom/preview-audio", "custom/preview-network",
@@ -13,25 +13,26 @@
     "format": "{index}"
   },
   "custom/power-menu": {
+    "format": "⏻",
+    "tooltip-format": "Power menu",
     "exec": "exec /usr/bin/python3 -B \"$CHAACUX_DIAGNOSTICS_DIR/power_panel.py\" --serve",
     "on-click": "/usr/bin/python3 -B \"$CHAACUX_DIAGNOSTICS_DIR/power_panel.py\" --toggle",
     "return-type": "json",
     "restart-interval": 2,
-    "exec-on-event": false,
-    "tooltip": false
+    "exec-on-event": false
   },
   "custom/preview-idle": {"format": "Idle OK", "tooltip": false},
   "custom/preview-audio": {"format": "Vol 90% · Mic 100%", "tooltip": false},
   "custom/preview-network": {"format": "Ethernet", "tooltip": false},
   "custom/preview-tray": {"format": "Tray", "tooltip": false},
   "custom/tzolkin": {
-    "exec": "/usr/bin/python3 -B \"$CHAACUX_DIAGNOSTICS_DIR/../tzolkin/waybar.py\"",
+    "exec": "/usr/bin/python3 -B \"$CHAACUX_DIAGNOSTICS_DIR/../tzolkin/waybar.py\" --limestone",
     "interval": 30,
     "return-type": "json",
     "icon": true,
     "swap-icon-label": true,
-    "icon-size": 24,
-    "icon-spacing": 4,
+    "icon-size": 32,
+    "icon-spacing": 3,
     "max-length": 14
   },
   "clock": {

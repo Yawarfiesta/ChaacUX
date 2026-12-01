@@ -35,6 +35,16 @@ class WaybarTests(unittest.TestCase):
                 self.assertIn(f"{day} (Europe/Oslo)", output["tooltip"])
                 self.assertIn("Yucatec Mayan (Smithsonian NMAI)\nGMT 584283", output["tooltip"])
 
+    def test_limestone_indicator_links_all_twenty_larger_glyphs(self):
+        for offset in range(20):
+            with self.subTest(offset=offset):
+                day = date(2012, 12, 22) + timedelta(days=offset)
+                output = waybar.payload(day, limestone=True)
+                path = waybar.GLYPHS / "png/64-limestone" / f"D{offset + 1:02}.png"
+                self.assertTrue(path.is_file())
+                self.assertTrue(output["text"].startswith(rf"\0icon\1f{path}\n"))
+                self.assertIn("limestone recolor", output["tooltip"])
+
     def test_missing_or_malformed_assets_leave_date_visible(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
@@ -43,7 +53,8 @@ class WaybarTests(unittest.TestCase):
                 with self.subTest(contents=contents):
                     if contents is not None:
                         manifest.write_text(contents)
-                    output = waybar.payload(date(2012, 12, 21), folder)
-                    self.assertEqual(output["text"], "4 Ajaw")
-                    self.assertEqual(output["class"], "glyph-unavailable")
-                    self.assertIn("GMT 584283", output["tooltip"])
+                    for limestone in (False, True):
+                        output = waybar.payload(date(2012, 12, 21), folder, limestone=limestone)
+                        self.assertEqual(output["text"], "4 Ajaw")
+                        self.assertEqual(output["class"], "glyph-unavailable")
+                        self.assertIn("GMT 584283", output["tooltip"])
