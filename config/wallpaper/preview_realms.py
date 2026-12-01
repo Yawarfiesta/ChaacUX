@@ -48,10 +48,10 @@ def niri_outputs() -> dict:
     return json.loads(sp.check_output(["niri", "msg", "--json", "outputs"], timeout=5))
 
 
-def active_workspace() -> int | None:
+def active_workspace(output: str = OUTPUT) -> int | None:
     return next((
         ws["idx"] for ws in three_realms.niri_workspaces()
-        if ws.get("output") == OUTPUT and ws.get("is_active")
+        if ws.get("output") == output and ws.get("is_active")
     ), None)
 
 
@@ -144,20 +144,21 @@ def pan_socket_path(niri_socket: str) -> Path:
     return Path(niri_socket).with_suffix(".chaacux-pan")
 
 
-def open_pan_control(stack: ExitStack) -> socket.socket:
+def open_pan_control(stack: ExitStack, path: Path | None = None) -> socket.socket:
     control = stack.enter_context(socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM))
-    path = pan_socket_path(os.environ["NIRI_SOCKET"])
+    if path is None:
+        path = pan_socket_path(os.environ["NIRI_SOCKET"])
     control.bind(str(path))
     stack.callback(path.unlink, missing_ok=True)
     return control
 
 
-def send_pan(direction: str) -> int:
+def send_pan(direction: str, path: Path | None = None) -> int:
     niri_socket = os.environ.get("NIRI_SOCKET")
     if niri_socket:
         with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sender:
             with suppress(FileNotFoundError, ConnectionRefusedError):
-                sender.sendto(direction.encode("ascii"), str(pan_socket_path(niri_socket)))
+                sender.sendto(direction.encode("ascii"), str(path or pan_socket_path(niri_socket)))
     return 0
 
 

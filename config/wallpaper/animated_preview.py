@@ -1,4 +1,4 @@
-"""Draw independent parallax layers in the private nested Wayland session."""
+"""Draw independent parallax layers on a Wayland background surface."""
 
 from dataclasses import dataclass
 import os
@@ -24,11 +24,11 @@ class Pan:
     def moving(self, now: int) -> bool:
         return self.position(now) != self.target
 
-    def step(self, direction: int, now: int) -> bool:
+    def step(self, direction: int, now: int, *, animate: bool = True) -> bool:
         target = max(-1, min(1, self.target + direction))
         if target == self.target:
             return False
-        self.start = self.position(now)
+        self.start = self.position(now) if animate else target
         self.target = target
         self.started_at = now
         return True
@@ -64,7 +64,8 @@ def draw_scene(context, size, shift, layers, position, viewport):
     context.restore()
 
 
-def run(config, folders, control, active_workspace):
+def run(config, folders, control, active_workspace, *, live_geometry=None, animate=True):
+    import cairo
     import gi
 
     gi.require_version("Gdk", "3.0")
@@ -77,7 +78,20 @@ def run(config, folders, control, active_workspace):
     from bake import load_scene
 
     if not GtkLayerShell.is_supported():
-        raise RuntimeError("Animated preview needs Wayland layer shell")
+        raise RuntimeError("Animated landscapes need Wayland layer shell")
+
+    monitor = None
+    if live_geometry is not None:
+        display = Gdk.Display.get_default()
+        matches = []
+        for index in range(display.get_n_monitors()):
+            candidate = display.get_monitor(index)
+            bounds = candidate.get_geometry()
+            if (bounds.x, bounds.y, bounds.width, bounds.height) == live_geometry:
+                matches.append(candidate)
+        if len(matches) != 1:
+            raise RuntimeError(f"Could not uniquely match the Wayland monitor at {live_geometry}")
+        monitor = matches[0]
 
     scenes = {}
     for workspace, folder in folders.items():
@@ -98,12 +112,18 @@ def run(config, folders, control, active_workspace):
 
     window = Gtk.Window()
     GtkLayerShell.init_for_window(window)
-    GtkLayerShell.set_namespace(window, "chaacux-landscape-preview")
-    GtkLayerShell.set_layer(window, GtkLayerShell.Layer.BACKGROUND)
+    if monitor is None:
+        GtkLayerShell.set_namespace(window, "chaacux-landscape-preview")
+        GtkLayerShell.set_layer(window, GtkLayerShell.Layer.BACKGROUND)
+    else:
+        GtkLayerShell.set_namespace(window, "chaacux-landscape")
+        GtkLayerShell.set_monitor(window, monitor)
+        GtkLayerShell.set_layer(window, GtkLayerShell.Layer.BOTTOM)
     edge_type = GtkLayerShell.Edge
     for edge in (edge_type.TOP, edge_type.RIGHT, edge_type.BOTTOM, edge_type.LEFT):
         GtkLayerShell.set_anchor(window, edge, True)
     GtkLayerShell.set_exclusive_zone(window, -1)
+    window.connect("realize", lambda widget: widget.get_window().input_shape_combine_region(cairo.Region(), 0, 0))
     drawing = Gtk.DrawingArea()
     window.add(drawing)
 
@@ -130,6 +150,14 @@ def run(config, folders, control, active_workspace):
 
     def redraw():
         nonlocal tick_id
+        if monitor is not None and workspace not in pans:
+            if tick_id is not None:
+                drawing.remove_tick_callback(tick_id)
+                tick_id = None
+            window.hide()
+            return
+        if not window.get_visible():
+            window.show_all()
         drawing.queue_draw()
         if tick_id is None and workspace in pans and pans[workspace].moving(GLib.get_monotonic_time()):
             tick_id = drawing.add_tick_callback(tick)
@@ -138,7 +166,7 @@ def run(config, folders, control, active_workspace):
         command = control.recv(32)
         if command in (b"left", b"right") and workspace in pans:
             direction = -1 if command == b"left" else 1
-            if pans[workspace].step(direction, GLib.get_monotonic_time()):
+            if pans[workspace].step(direction, GLib.get_monotonic_time(), animate=animate):
                 redraw()
         return True
 
@@ -175,7 +203,7 @@ def run(config, folders, control, active_workspace):
         ]
         try:
             drawing.connect("draw", draw)
-            window.show_all()
+            redraw()
             Gtk.main()
         finally:
             for source in sources:

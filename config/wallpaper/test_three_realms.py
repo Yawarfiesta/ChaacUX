@@ -13,6 +13,7 @@ from PIL import Image
 
 import preview_realms
 import three_realms
+import live_realms
 from animated_preview import PAN_DURATION_US, Pan, scene_viewport
 
 HERE = Path(__file__).resolve().parent
@@ -244,6 +245,20 @@ class LayeredPreviewTests(unittest.TestCase):
 
 
 class AnimatedPreviewTests(unittest.TestCase):
+    def test_live_output_geometry_uses_logical_size_and_rejects_disabled_output(self):
+        outputs = {"HDMI-A-1": {"logical": {"x": 0, "y": 100, "width": 1536, "height": 864}},
+                   "DP-1": {"logical": None}}
+        self.assertEqual(live_realms.output_geometry(outputs, "HDMI-A-1"), (0, 100, 1536, 864))
+        for output in ("DP-1", "DP-2"):
+            with self.subTest(output=output), self.assertRaisesRegex(ValueError, "not active"):
+                live_realms.output_geometry(outputs, output)
+
+    def test_reduced_motion_step_sets_the_position_immediately(self):
+        pan = Pan()
+        pan.step(-1, 100, animate=False)
+        self.assertEqual(pan.position(100), -1)
+        self.assertFalse(pan.moving(100))
+
     def test_pan_reverses_from_the_current_interpolated_position(self):
         pan = Pan()
         self.assertTrue(pan.step(1, 0))

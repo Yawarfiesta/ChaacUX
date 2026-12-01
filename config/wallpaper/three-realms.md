@@ -98,6 +98,38 @@ python3 -B -m unittest discover -s config/wallpaper -v
 
 ## Live activation and rollback (opt-in)
 
+### Layered landscape
+
+`live_realms.py` presents the animated PNG layers on one configured Niri
+output. Keep the composite watcher and Parra running underneath. The
+layered surface is visible on workspaces 1–3 and hides on workspace 4 and
+other unmapped workspaces, exposing the saved Parra wallpaper. The layered
+surface is drawn independently of Parra's blur. The swaybg Overview
+backdrop still uses its existing layer rule.
+
+Run `python3 -B config/wallpaper/live_realms.py --check` and confirm the
+output name with `niri msg outputs`. Back up the active Niri configuration,
+then add the startup line and include using the absolute checkout path.
+
+```kdl
+spawn-at-startup "/usr/bin/python3" "-B" "/absolute/path/to/chaacux/config/wallpaper/live_realms.py" "--output" "HDMI-A-1"
+include "/absolute/path/to/chaacux/config/niri/realm-pan.kdl"
+```
+
+The included bindings use `${CHAACUX_ROOT:-$HOME/Projects/chaacux}` for
+the checkout. Adjust the path in the bindings or set `CHAACUX_ROOT` for
+Niri if the checkout lives elsewhere. Validate the candidate with
+`niri validate -c PATH`. After applying it, start the same command with
+`niri msg action spawn --` to activate it without signing out.
+
+Use **Super+Alt+Left/Right** for horizontal steps and the existing workspace
+shortcuts to change realms. Add `--reduced-motion` to the startup command for
+discrete steps. To roll back, restore the validated Niri backup and send
+`TERM` to the `live_realms.py` instance started for the output. The Parra
+watcher continues to provide the composite wallpapers.
+
+### Composite watcher
+
 Do **not** run `three_realms.py` and `earth_realm.py` on the same display at
 the same time (`three_realms.py` refuses to start if `earth_realm.py` holds its
 runtime lock).
