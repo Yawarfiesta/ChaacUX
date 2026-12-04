@@ -31,10 +31,13 @@ The three bar sections and both medallions cast the same hard black shadow
 The far-left **Power menu** opens from a dark, copper-tinted medallion with a
 limestone ⏻ symbol and a black shadow over the copper backing.
 Its Lock action uses `swaylock`. Log out ends the current
-Niri session; Restart and Shut down request systemd’s normal power actions
-without overriding inhibitors. Each of those three requires its own
-confirmation, with **Cancel** focused by default. The nested preview never
-executes these actions. The idle inhibitor remains a separate control.
+Niri session. Restart and Shut down use `systemctl` on systemd hosts and
+elogind’s `loginctl` on hosts such as Void, with the normal inhibitor checks.
+The menu omits both entries if the corresponding executable is unavailable.
+Log out, Restart, and Shut down require confirmation, with **Cancel** focused
+by default. The nested preview blocks all four actions. The idle inhibitor
+remains a separate control. See the [Void setup](../../docs/void-linux.md) for
+session requirements and guest checks.
 
 **Diagnostics** shows CPU, GPU, and RAM usage with 20 minutes of in-memory
 history. **Bluetooth** lists paired devices and their connection and battery

@@ -7,7 +7,6 @@ from dropdown import Dropdown, Gdk, Gio, GLib, Gtk, GtkLayerShell
 from power_actions import COMMANDS, live_enabled, request_action
 
 PREVIEW_NOTICE = "Preview only. No session actions are run."
-LIVE_NOTICE = "Log out, restart, and shut down require confirmation."
 
 
 class PowerMenu(Dropdown):
@@ -18,7 +17,12 @@ class PowerMenu(Dropdown):
         self.tab_text = "⏻ Power menu"
         self.selected = None
         self.pending = None
-        self.default_notice = LIVE_NOTICE if live_enabled(os.environ) else PREVIEW_NOTICE
+        if not live_enabled(os.environ):
+            self.default_notice = PREVIEW_NOTICE
+        elif "Restart" in COMMANDS:
+            self.default_notice = "Log out, restart, and shut down require confirmation."
+        else:
+            self.default_notice = "Log out requires confirmation. Restart and shutdown are unavailable."
 
     def build_content(self):
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)

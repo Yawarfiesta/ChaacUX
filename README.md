@@ -4,6 +4,7 @@ ChaacUX is a modular, Maya-inspired Wayland desktop, not a Linux distribution.
 Fedora and Niri are the reference setup; GNOME remains the fallback.
 
 See the [roadmap](ROADMAP.md) for the next milestone and what remains unverified.
+For an existing Void Linux install, see the [experimental Void setup](docs/void-linux.md).
 
 ## Three Realms SDDM candidate
 
