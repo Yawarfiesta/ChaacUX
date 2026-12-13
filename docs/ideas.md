@@ -15,3 +15,18 @@
   preview. Keep only the latest hour, open the HUD on click, and dismiss it
   with Escape. Show the available history during the first hour and leave
   gaps where data is missing.
+
+# Why Hyprland (impression from the trial, 2026-12-13)
+
+- Niri feels constrained, a finished ("worked") design to arrange rather than
+  build on. Hyprland feels like open space for ChaacUX's own widgets and
+  ideas.
+- The opportunity: build tools, not tools taped onto tools. Hyprland's Lua
+  config is programmable (events, `hyprctl eval`), so ChaacUX parts can be
+  designed as one coherent desktop instead of layered on top of another
+  compositor's finished model.
+- Trade-offs to keep in view: Hyprland's config format has changed between
+  versions, so custom parts need upkeep; and an open space invites sprawl,
+  so keep building one milestone at a time.
+- This is an impression, not a decision; Niri remains the reference until
+  the trial is concluded.
