@@ -25,6 +25,9 @@ local wallpaper = home .. "/.config/niri/assets/earth.jpg"
 -- MONITORS
 ---------------
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+-- Secondary (AOC 2460G4) mirrors the main AOC 32G1WG4. Delete this line to
+-- return to an extended desktop.
+hl.monitor({ output = "HDMI-A-1", mode = "preferred", position = "auto", scale = 1, mirror = "HDMI-A-2" })
 
 ---------------
 -- AUTOSTART
