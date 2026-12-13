@@ -69,6 +69,16 @@ Start from a normal user TTY in the repository directory. The following creates 
 
 **Acceptance criterion:** Niri launches and exits cleanly, Xibalba opens in Ghostty, the Tzolk'in tests pass, and exactly one Waybar appears with the Power menu in preview mode. Only then consider opting into persistent dotfiles. See [Void-specific steps](docs/void-linux.md), [roadmap](ROADMAP.md) and [Xibalba preview](#xibalba-v01-for-ghostty).
 
+## KawiilWM
+
+KawiilWM is the chosen name for the ChaacUX window manager. It honors K’awiil
+(God K), the Maya lightning deity closely tied to Chaahk, shown with a smoking
+obsidian mirror or axe blade in his forehead and carried by rulers as a
+sceptre. Use `kawiilwm` (lowercase, no apostrophe) for commands, packages, and
+paths. KawiilWM is intended to be a new Wayland compositor. It is a direction,
+not an implementation: Niri remains the reference setup until KawiilWM exists
+and passes the same checks. See [the idea](docs/ideas.md#kawiilwm-compositor).
+
 ## Three Realms SDDM candidate
 
 The [Qt 6 greeter and standalone preview](config/sddm/README.md) share one
