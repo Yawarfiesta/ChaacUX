@@ -16,6 +16,44 @@
   with Escape. Show the available history during the first hour and leave
   gaps where data is missing.
 
+# KawiilWM compositor
+
+- Build KawiilWM as a new Wayland compositor, named for K’awiil (God K). This
+  is a direction, not a milestone; nothing here is implemented, and Niri stays
+  the reference.
+- Before any code, write a short scoping note: what Niri's scrolling columns
+  cannot do that ChaacUX needs, and which parts (column gutters, realm-aware
+  wallpaper, Overview backdrop) are really compositor features rather than
+  config.
+- Compare foundations first: a wlroots-based compositor or Smithay (Rust), or
+  a Niri fork. Check NVIDIA RTX 2070 support on each, since the current
+  driver setup is a known risk (see `nvidia-diagnosis.md`).
+- Keep the GNOME session and the Niri configuration working throughout.
+
+# KawiilWM on Hyprland (alternative to the section above)
+
+- Instead of a new compositor, KawiilWM could be ChaacUX's Hyprland edition.
+  Hyprland 0.57 (installed from the nett00n COPR) has a Lua config and a
+  built-in scrolling layout. A minimal trial lives in `config/hyprland/`;
+  decide after using it side by side with Niri.
+- Compositor-neutral parts carry over: Waybar (via
+  `config/waybar/hyprland.json`), Tzolk'in, power panel, mako, polkit agent,
+  Ghostty, the SDDM Three Realms theme. Niri-bound parts need a Hyprland
+  backend: `three_realms.py`/`live_realms.py` (Niri event stream), Parra,
+  the realm Overview.
+- Open questions from the KawiilWM spec draft, before any of it is built:
+  - Per-window "kawiil-header" title bars are not possible from Lua; they
+    need a C++ plugin. Same for `hyprexpo` (overview). Plugins built with
+    `hyprpm` must be rebuilt after each Hyprland update.
+  - The greetd greeter would replace SDDM, a system service change; keep
+    SDDM and use hyprlock only.
+  - Wallpaper-derived accent colours conflict with the fixed, restrained
+    jade/copper/ochre palette.
+  - Avatar art such as "Hunger Emblem" or "Solar Glyph" must be labelled as
+    invented, not presented as historical glyphs.
+  - The 3/4 medallion overlay (GTK4 layer shell, negative top margin) needs a
+    quick test of whether Hyprland clips layer surfaces at the screen edge.
+
 # Why Hyprland (impression from the trial, 2026-12-13)
 
 - Niri feels constrained, a finished ("worked") design to arrange rather than

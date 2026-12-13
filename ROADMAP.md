@@ -22,6 +22,15 @@ Overview). The active `~/.config/niri/config.kdl`, its rollback backup
 (`config.kdl.pre-chaacux-waybar.y1n9ny4t`), and the repository’s
 `niri-config.candidate.kdl` all passed `niri validate -c`.
 
+## Decisions
+
+- **Window manager name (9 Dec 2026):** The ChaacUX window manager is named
+  **KawiilWM**, after K’awiil (God K); see the [README](README.md#kawiilwm).
+  Use `kawiilwm` in commands, packages, and paths. The intent is a new
+  compositor (user decision, 9 Dec 2026), recorded in
+  [`docs/ideas.md`](docs/ideas.md#kawiilwm-compositor) and not scheduled.
+  Niri stays the reference setup, and no milestone depends on KawiilWM.
+
 ## Waybar and Tzolk’in acceptance
 
 Use the current **top** bar and confirm what's running before testing. The

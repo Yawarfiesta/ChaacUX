@@ -6,6 +6,16 @@ Fedora and Niri are the reference setup; GNOME remains the fallback.
 See the [roadmap](ROADMAP.md) for the next milestone and what remains unverified.
 For an existing Void Linux install, see the [experimental Void setup](docs/void-linux.md).
 
+## KawiilWM
+
+KawiilWM is the chosen name for the ChaacUX window manager. It honors K’awiil
+(God K), the Maya lightning deity closely tied to Chaahk, shown with a smoking
+obsidian mirror or axe blade in his forehead and carried by rulers as a
+sceptre. Use `kawiilwm` (lowercase, no apostrophe) for commands, packages, and
+paths. KawiilWM is intended to be a new Wayland compositor. It is a direction,
+not an implementation: Niri remains the reference setup until KawiilWM exists
+and passes the same checks. See [the idea](docs/ideas.md#kawiilwm-compositor).
+
 ## Three Realms SDDM candidate
 
 The [Qt 6 greeter and standalone preview](config/sddm/README.md) share one
