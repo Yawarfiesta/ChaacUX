@@ -1,5 +1,8 @@
 {
   "include": ["${CHAACUX_ROOT:-$HOME/Projects/chaacux}/config/waybar/config.json"],
+  "margin-top": 14,
+  "margin-left": 56,
+  "margin-right": 56,
   "modules-left": ["custom/power-menu", "hyprland/workspaces"],
   "modules-center": ["hyprland/window"],
   "hyprland/workspaces": {

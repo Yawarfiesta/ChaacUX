@@ -71,8 +71,9 @@ end)
 ---------------
 hl.config({
     general = {
-        gaps_in = 16,          -- half of Niri's 32 px gap between columns
-        gaps_out = 32,
+        -- Generous gaps so the compartment wallpaper stays visible.
+        gaps_in = 28,
+        gaps_out = { top = 36, right = 56, bottom = 56, left = 56 },  -- Waybar sits above
         border_size = 3,
         col = { active_border = jade, inactive_border = copper },
         layout = "scrolling",
@@ -81,6 +82,10 @@ hl.config({
     },
     decoration = {
         rounding = 6,
+        -- See-through windows; fullscreen windows stay opaque.
+        active_opacity = 0.90,
+        inactive_opacity = 0.78,
+        fullscreen_opacity = 1.0,
         shadow = { enabled = true, range = 8, render_power = 3, color = 0xee0c0e12 },
         blur = { enabled = false },
     },
@@ -186,6 +191,9 @@ hl.window_rule({ name = "suppress-maximize", match = { class = ".*" }, suppress_
 local function place(name, class, workspace)
     hl.window_rule({ name = name, match = { class = class }, workspace = workspace })
 end
+-- Video stays opaque even when windowed.
+hl.window_rule({ name = "opaque-video", match = { class = "^(vlc|mpv)$" }, opacity = "1.0 override 1.0 override" })
+
 place("media-browser",   "^(org\\.mozilla\\.firefox|vlc)$",                          "1")
 place("system-tools",    "^(org\\.gnome\\.(SystemMonitor|DiskUtility|baobab|Settings)|org\\.pulseaudio\\.pavucontrol|nvidia-settings)$", "3")
 place("private-apps",    "^(Tor Browser|org\\.kde\\.kleopatra|FeatherWallet)$",       "4")
