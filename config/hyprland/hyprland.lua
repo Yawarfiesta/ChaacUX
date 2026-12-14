@@ -12,6 +12,8 @@ local root = os.getenv("CHAACUX_ROOT") or (home .. "/Projects/chaacux")
 hl.env("CHAACUX_ROOT", root)
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
+-- Qt apps take the ChaacUX palette from config/qt/ via qt6ct.
+hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 
 -- Palette (themes/palette.toml): jade focus, copper elsewhere.
 local jade   = "rgba(4fae91ff)"
