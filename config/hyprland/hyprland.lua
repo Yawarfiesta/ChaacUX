@@ -2,8 +2,9 @@
 --
 -- Goal: compare Hyprland's scrolling layout with the Niri session using the
 -- same ChaacUX parts (Waybar, mako, polkit agent, Ghostty, fuzzel). No
--- plugins, no greeter, no wallpaper daemon logic. Key bindings follow the
--- Niri config where an equivalent exists. See config/hyprland/README.md.
+-- plugins and no greeter. Workspaces are compartments, each with its own voxel
+-- wallpaper. Key bindings follow the Niri config where an equivalent exists.
+-- See config/hyprland/README.md.
 --
 -- Check syntax with:  Hyprland --verify-config -c config/hyprland/hyprland.lua
 
@@ -21,7 +22,25 @@ local copper = "rgba(c48b59aa)"
 
 local terminal = "ghostty"
 local launcher = "fuzzel"
-local wallpaper = home .. "/.config/niri/assets/earth.jpg"
+
+-- Compartments: workspace id -> name and wallpaper (config/wallpaper/compartments).
+local walls = root .. "/config/wallpaper/compartments/"
+local compartments = {
+    [1] = { name = "Media",   wallpaper = walls .. "chaacux-chacmool-ember-4k.png" },
+    [2] = { name = "DEV",     wallpaper = walls .. "chaacux-kawiil-maya-blue-4k.png" },
+    [3] = { name = "System",  wallpaper = walls .. "chaacux-kinich-ahau-crimson-4k.png" },
+    [4] = { name = "Private", wallpaper = walls .. "chaacux-ah-puch-jade-4k.png" },
+}
+
+-- Show a compartment's wallpaper with a short fade. An image that is not 16:9
+-- can set `fill` (hex colour) to be fitted on that colour instead of cropped.
+local function show_wallpaper(id)
+    local c = compartments[id]
+    if not c then return end
+    local resize = c.fill and (" --resize fit --fill-color " .. c.fill) or ""
+    hl.exec_cmd("awww img --transition-type fade --transition-duration 0.4" .. resize
+        .. " '" .. c.wallpaper .. "'")
+end
 
 ---------------
 -- MONITORS
@@ -38,7 +57,13 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("/usr/bin/waybar -c \"$CHAACUX_ROOT/config/waybar/hyprland.json\" -s \"$CHAACUX_ROOT/config/waybar/style.css\"")
     hl.exec_cmd("/usr/bin/mako -c \"$CHAACUX_ROOT/config/mako/config\"")
     hl.exec_cmd("/usr/libexec/kf6/polkit-kde-authentication-agent-1")
-    hl.exec_cmd("swww-daemon & sleep 1 && swww img \"" .. wallpaper .. "\"")
+    hl.exec_cmd("awww-daemon")
+    hl.exec_cmd("sleep 1 && awww img '" .. compartments[1].wallpaper .. "'")
+end)
+
+-- Workspaces 5-9 keep the wallpaper of the last compartment.
+hl.on("workspace.active", function(ws)
+    if ws and not ws.special then show_wallpaper(ws.id) end
 end)
 
 ---------------
@@ -46,8 +71,9 @@ end)
 ---------------
 hl.config({
     general = {
-        gaps_in = 16,          -- half of Niri's 32 px gap between columns
-        gaps_out = 32,
+        -- Generous gaps so the compartment wallpaper stays visible.
+        gaps_in = 28,
+        gaps_out = { top = 36, right = 56, bottom = 56, left = 56 },  -- Waybar sits above
         border_size = 3,
         col = { active_border = jade, inactive_border = copper },
         layout = "scrolling",
@@ -56,6 +82,10 @@ hl.config({
     },
     decoration = {
         rounding = 6,
+        -- See-through windows; fullscreen windows stay opaque.
+        active_opacity = 0.90,
+        inactive_opacity = 0.78,
+        fullscreen_opacity = 1.0,
         shadow = { enabled = true, range = 8, render_power = 3, color = 0xee0c0e12 },
         blur = { enabled = false },
     },
@@ -82,10 +112,9 @@ hl.animation({ leaf = "global",     enabled = true, speed = 8, bezier = "default
 hl.animation({ leaf = "windows",    enabled = true, speed = 4, bezier = "easeOutQuint" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "easeOutQuint", style = "slidevert" })
 
--- The three Realms as named workspaces.
-hl.workspace_rule({ workspace = "1", default_name = "Heaven" })
-hl.workspace_rule({ workspace = "2", default_name = "Earth" })
-hl.workspace_rule({ workspace = "3", default_name = "Xibalba" })
+for id, c in pairs(compartments) do
+    hl.workspace_rule({ workspace = tostring(id), default_name = c.name, persistent = true })
+end
 
 ---------------
 -- KEY BINDINGS (mirroring ~/.config/niri/config.kdl)
@@ -132,6 +161,10 @@ bind("I",         hl.dsp.focus({ workspace = "e-1" }))
 bind("mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 bind("mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 
+-- Scratchpad (KeePassXC): Super+S shows or hides it, Super+Ctrl+S moves a window in.
+bind("S",        hl.dsp.workspace.toggle_special("scratchpad"))
+bind("CTRL + S", hl.dsp.window.move({ workspace = "special:scratchpad" }))
+
 -- Mouse move/resize.
 bind("mouse:272", hl.dsp.window.drag(),   { mouse = true })
 bind("mouse:273", hl.dsp.window.resize(), { mouse = true })
@@ -153,3 +186,15 @@ hl.bind("XF86AudioNext",        hl.dsp.exec_cmd("playerctl next"), { locked = tr
 -- WINDOW RULES
 ---------------
 hl.window_rule({ name = "suppress-maximize", match = { class = ".*" }, suppress_event = "maximize" })
+
+-- Apps open in their compartment, and focus follows them there.
+local function place(name, class, workspace)
+    hl.window_rule({ name = name, match = { class = class }, workspace = workspace })
+end
+-- Video stays opaque even when windowed.
+hl.window_rule({ name = "opaque-video", match = { class = "^(vlc|mpv)$" }, opacity = "1.0 override 1.0 override" })
+
+place("media-browser",   "^(org\\.mozilla\\.firefox|vlc)$",                          "1")
+place("system-tools",    "^(org\\.gnome\\.(SystemMonitor|DiskUtility|baobab|Settings)|org\\.pulseaudio\\.pavucontrol|nvidia-settings)$", "3")
+place("private-apps",    "^(Tor Browser|org\\.kde\\.kleopatra|FeatherWallet)$",       "4")
+place("scratchpad-vault", "^(org\\.keepassxc\\.KeePassXC)$",                           "special:scratchpad")

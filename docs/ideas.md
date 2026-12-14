@@ -68,3 +68,17 @@
   so keep building one milestone at a time.
 - This is an impression, not a decision; Niri remains the reference until
   the trial is concluded.
+
+# Compartment advisor (app clusters)
+
+- A small local service listens to Hyprland window events (`window.open`,
+  `window.active`, `workspace.active`) and records in SQLite which apps are
+  used together, in which compartment, and in what order.
+- Clusters come from plain statistics (co-occurrence, focus sequences); an AI
+  model is optional and only words the proposals, e.g. "Kleopatra opened after
+  Feather 9 times this week: add it to Private?"
+- Record app classes only, never window titles (they reveal Tor pages and the
+  KeePassXC database). Skip the Private compartment entirely.
+- Proposals only: never edit `hyprland.lua` without the user's approval.
+- Depends on the compartments (`config/hyprland/README.md#compartments`) being
+  in daily use first.

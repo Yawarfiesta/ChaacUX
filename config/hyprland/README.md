@@ -10,12 +10,31 @@ What it starts:
   `config.json` and swaps the Niri workspace and window modules for the
   Hyprland ones. Same style, power menu, Diagnostics and Tzolk'in.
 - mako with `config/mako/config`, and the polkit-kde agent.
-- `swww` with a static Earth image (`~/.config/niri/assets/earth.jpg`). The
-  animated Three Realms wallpapers depend on Niri and are not used here.
+- `awww` with one voxel wallpaper per compartment, switched by the config
+  itself on each workspace change (no separate daemon logic).
 
 Layout: scrolling columns, half-width by default; Super+R cycles 1/3, 1/2 and
-2/3. Jade border on the focused window, copper on the others. Workspaces 1-3
-are named Heaven, Earth and Xibalba.
+2/3. Jade border on the focused window, copper on the others.
+
+## Compartments
+
+Workspaces 1-4 are practical compartments, always shown in Waybar by name.
+Each has its own wallpaper from
+[`config/wallpaper/compartments/`](../wallpaper/compartments/README.md).
+Listed apps open in their compartment and focus follows them there.
+
+| Workspace | Compartment | Opens here |
+|---|---|---|
+| 1 | Media: browsing, audio, video | Firefox, VLC |
+| 2 | DEV: programming and art projects | (none yet) |
+| 3 | System tools | System Monitor, Disks, Disk Usage, Settings, pavucontrol, NVIDIA Settings |
+| 4 | Private | Tor Browser, Kleopatra, Feather |
+| scratchpad | KeePassXC, over any workspace | KeePassXC |
+
+Workspaces 5-9 still exist and keep the last compartment's wallpaper.
+To add or change a compartment, edit the `compartments` table and the
+`place(...)` rules in `hyprland.lua`. Window classes come from
+`hyprctl clients`.
 
 ## Keys (same as Niri where possible)
 
@@ -31,6 +50,7 @@ are named Heaven, Earth and Xibalba.
 | Super+Shift+F | Fullscreen |
 | Super+V | Toggle floating |
 | Super+1…9, Super+Ctrl+1…9 | Go to / move window to workspace |
+| Super+S / Super+Ctrl+S | Show or hide the scratchpad / move window into it |
 | Super+U / I, Page Down / Up, wheel | Next / previous workspace |
 | Super+Alt+L | Lock (swaylock) |
 | Super+Shift+E | Leave Hyprland |
