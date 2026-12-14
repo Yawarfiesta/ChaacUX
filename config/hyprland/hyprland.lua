@@ -26,14 +26,14 @@ local launcher = "fuzzel"
 -- Compartments: workspace id -> name and wallpaper (config/wallpaper/compartments).
 local walls = root .. "/config/wallpaper/compartments/"
 local compartments = {
-    [1] = { name = "Media",   wallpaper = walls .. "media.jpg" },
-    [2] = { name = "DEV",     wallpaper = walls .. "dev.jpg" },
-    [3] = { name = "System",  wallpaper = walls .. "system.jpg", fill = "232323" },
-    [4] = { name = "Private", wallpaper = walls .. "private.jpg" },
+    [1] = { name = "Media",   wallpaper = walls .. "chaacux-chacmool-ember-4k.png" },
+    [2] = { name = "DEV",     wallpaper = walls .. "chaacux-kawiil-maya-blue-4k.png" },
+    [3] = { name = "System",  wallpaper = walls .. "chaacux-kinich-ahau-crimson-4k.png" },
+    [4] = { name = "Private", wallpaper = walls .. "chaacux-ah-puch-jade-4k.png" },
 }
 
--- Show a compartment's wallpaper with a short fade. 4:3 images are fitted
--- onto their own background colour instead of being cropped.
+-- Show a compartment's wallpaper with a short fade. An image that is not 16:9
+-- can set `fill` (hex colour) to be fitted on that colour instead of cropped.
 local function show_wallpaper(id)
     local c = compartments[id]
     if not c then return end
