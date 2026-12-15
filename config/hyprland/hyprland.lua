@@ -55,6 +55,9 @@ hl.monitor({ output = "HDMI-A-1", mode = "preferred", position = "auto", scale =
 ---------------
 hl.on("hyprland.start", function()
     hl.exec_cmd("/usr/bin/waybar -c \"$CHAACUX_ROOT/config/waybar/hyprland.json\" -s \"$CHAACUX_ROOT/config/waybar/style.css\"")
+    hl.exec_cmd('/usr/bin/python3 -B "$CHAACUX_ROOT/components/ribbon/shell.py"')
+    -- Retint the bar with each compartment's dominant accent.
+    hl.exec_cmd('/usr/bin/python3 -B "$CHAACUX_ROOT/components/lustre/service.py"')
     hl.exec_cmd("/usr/bin/mako -c \"$CHAACUX_ROOT/config/mako/config\"")
     hl.exec_cmd("/usr/libexec/kf6/polkit-kde-authentication-agent-1")
     hl.exec_cmd("awww-daemon")

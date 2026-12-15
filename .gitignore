@@ -1,0 +1,6 @@
+# Generated at runtime by components/lustre/service.py; see lustre.default.css.
+config/waybar/lustre.css
+
+# Python bytecode.
+__pycache__/
+*.pyc

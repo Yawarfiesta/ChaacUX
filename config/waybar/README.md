@@ -20,7 +20,10 @@ visible on each output, and a slate fill with bold text marks the focused
 workspace. Long window titles are shortened in the obsidian center block.
 Both side blocks have matching solid gold ends that follow the rounded
 corners, then fade through copper and dark brass to obsidian toward the
-center. The right group
+center. Those metal tones follow the focused compartment: jade, ember, Maya
+blue, or crimson, sampled from its wallpaper by `components/lustre`. With no
+lustre service running, the committed `lustre.default.css` keeps the ember
+tone of the Media compartment. The right group
 shows idle inhibition, audio and microphone levels, network status, the tray,
 Bluetooth, Diagnostics, the Tzolk’in date, and the clock. Click the audio
 levels to open the installed `pavucontrol` mixer.
