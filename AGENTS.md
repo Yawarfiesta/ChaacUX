@@ -10,17 +10,17 @@ Fedora is the current reference system; portability is desirable.
 
 ## Environment
 - Fedora 45
-- Niri scrolling Wayland compositor
+- Hyprland (Lua-configured, scrolling layout) Wayland compositor
 - NVIDIA RTX 2070
 - Ghostty terminal
 - Zsh shell
-- Waybar initially
+- Waybar
 - GNOME retained as a working fallback
 
 Verify installed versions and configuration before assuming details.
 
 ## Design language
-- Niri's scrolling columns evoke successive manuscript folios.
+- Hyprland's scrolling columns evoke successive manuscript folios.
 - Obsidian and limestone form the structural surfaces.
 - Jade, copper and ochre provide restrained accents.
 - Legibility, keyboard navigation and responsiveness are essential.

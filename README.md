@@ -1,14 +1,14 @@
 # ChaacUX
 
 ChaacUX is a modular, Maya-inspired Wayland desktop, not a Linux distribution.
-Fedora and Niri are the reference setup; GNOME remains the fallback.
+Fedora and Hyprland are the reference setup; GNOME remains the fallback.
 
 See the [roadmap](ROADMAP.md) for the next milestone and what remains unverified.
 See the [Void Linux installation guide](#install-chaacux-on-void-linux) for a reversible preview.
 
 ## Install ChaacUX on Void Linux
 
-ChaacUX can be tried on an **existing x86_64 glibc Void Linux system** without replacing your current desktop. Fedora/Niri remains the reference platform; Void support is **experimental**, not a completed live-hardware verification. Void uses **XBPS and runit**, not Fedora's DNF/systemd. The [full Void setup and rollback guide](docs/void-linux.md) includes a disposable Niri/Waybar session and optional power-action checks.
+ChaacUX can be tried on an **existing x86_64 glibc Void Linux system** without replacing your current desktop. Fedora/Hyprland remains the reference platform; Void support is **experimental**, not a completed live-hardware verification. Void uses **XBPS and runit**, not Fedora's DNF/systemd. The [full Void setup and rollback guide](docs/void-linux.md) includes a disposable Hyprland/Waybar session and optional power-action checks.
 
 ### 1. Prepare Void
 
@@ -16,7 +16,7 @@ In an administrator shell, inspect and approve the package transaction:
 
 ```sh
 xbps-install -S
-xbps-install -S niri Waybar ghostty fuzzel swaylock dbus elogind polkit \
+xbps-install -S hyprland waybar ghostty fuzzel swaylock dbus elogind polkit \
   python3 python3-gobject gtk+3 gtk-layer-shell librsvg
 ```
 
@@ -39,25 +39,15 @@ The calendar example should print §4 Ajaw§. Run these checks again whenever up
 
 ### 3. Run a reversible Void preview
 
-Start from a normal user TTY in the repository directory. The following creates a temporary Niri config, starts **one** ChaacUX Waybar, and makes the Power menu inert:
+Start from a normal user TTY in the repository directory. Validate the session config, then start Hyprland from the checkout with the Power menu inert:
 
 ```sh
-(
-  set -eu
-  export CHAACUX_ROOT="$PWD"
-  export CHAACUX_POWER_PREVIEW=1
-  stage=$(mktemp -d)
-  trap 'rm -f -- "$stage/config" "$stage/config.kdl"; rmdir -- "$stage"' EXIT
-  ln -s "$CHAACUX_ROOT/config" "$stage/config"
-  sed '/^spawn-at-startup "waybar"$/d' niri-config.candidate.kdl > "$stage/config.kdl"
-  niri validate -c "$stage/config.kdl"
-  dbus-run-session -- niri -c "$stage/config.kdl" -- \
-    waybar -c "$CHAACUX_ROOT/config/waybar/config.json" \
-    -s "$CHAACUX_ROOT/config/waybar/style.css"
-)
+Hyprland --verify-config -c config/hyprland/hyprland.lua
+dbus-run-session -- env CHAACUX_ROOT="$PWD" CHAACUX_POWER_PREVIEW=1 \
+  Hyprland -c "$PWD/config/hyprland/hyprland.lua"
 ```
 
-**Rollback:** Quit the preview (`Super+Shift+E` in this candidate config); it returns to the TTY and removes the temporary directory. Your existing `~/.config/niri/config.kdl`, service configuration and display manager are not replaced. For an existing Wayland session, see the nested [diagnostics preview](components/diagnostics/README.md) instead.
+**Rollback:** Quit the session (`Super+Shift+E` in `hyprland.lua`); it returns to the TTY. Your existing configuration and display manager are not replaced.
 
 ### 4. Optional integrations and limits
 
@@ -67,7 +57,7 @@ Start from a normal user TTY in the repository directory. The following creates 
 - **Greeter:** The [SDDM theme](config/sddm/README.md) is a staged candidate, not something the Void setup activates.
 - **NVIDIA and audio:** Driver installation, PipeWire/WirePlumber session setup, portals and GTK layer-shell must be checked on the Void machine; Fedora acceptance tests do not prove Void runtime compatibility.
 
-**Acceptance criterion:** Niri launches and exits cleanly, Xibalba opens in Ghostty, the Tzolk'in tests pass, and exactly one Waybar appears with the Power menu in preview mode. Only then consider opting into persistent dotfiles. See [Void-specific steps](docs/void-linux.md), [roadmap](ROADMAP.md) and [Xibalba preview](#xibalba-v01-for-ghostty).
+**Acceptance criterion:** Hyprland launches and exits cleanly, Xibalba opens in Ghostty, the Tzolk'in tests pass, and exactly one Waybar appears with the Power menu in preview mode. Only then consider opting into persistent dotfiles. See [Void-specific steps](docs/void-linux.md), [roadmap](ROADMAP.md) and [Xibalba preview](#xibalba-v01-for-ghostty).
 
 ## KawiilWM
 
@@ -76,7 +66,7 @@ KawiilWM is the chosen name for the ChaacUX window manager. It honors K’awiil
 obsidian mirror or axe blade in his forehead and carried by rulers as a
 sceptre. Use `kawiilwm` (lowercase, no apostrophe) for commands, packages, and
 paths. KawiilWM is intended to be a new Wayland compositor. It is a direction,
-not an implementation: Niri remains the reference setup until KawiilWM exists
+not an implementation: Hyprland remains the reference setup until KawiilWM exists
 and passes the same checks. See [the idea](docs/ideas.md#kawiilwm-compositor).
 
 ## Three Realms SDDM candidate

@@ -1,3 +1,0 @@
-binds {
-    Mod+T hotkey-overlay-title="Open Ghostty" { spawn "ghostty"; }
-}

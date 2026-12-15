@@ -9,10 +9,10 @@ toolchain and checks. A checked-in configuration is not proof that it is active.
 
 | Area | Status |
 | --- | --- |
-| Terminal | The [Xibalba theme and isolated Ghostty preview](README.md#xibalba-v01-for-ghostty) and [Niri shortcut](config/niri/terminal.kdl) are checked in. Chaac Assist records a config check and a preview smoke test, not a normal work trial. |
+| Terminal | The [Xibalba theme and isolated Ghostty preview](README.md#xibalba-v01-for-ghostty) is checked in. Chaac Assist records a config check and a preview smoke test, not a normal work trial. |
 | Bar | [Waybar v0.1](config/waybar/README.md) integrates the Tzolk’in indicator and GTK inset, [Diagnostics and Bluetooth dropdowns](components/diagnostics/README.md), and the far-left copper **Power menu** (inert preview + live confirmed actions). The repeat desktop login, live Waybar rollback, and nested startup rehearsals passed. |
 | Wallpaper | The [layered Three Realms landscape](config/wallpaper/three-realms.md#layered-landscape) is live on `HDMI-A-1`, with a [focus-following Overview backdrop](config/wallpaper/three-realms.md#focus-following-overview). The composite watcher and Parra provide the workspace fallback. The [preview tools](components/realm-preview/README.md) support isolated comparison. |
-| Layout | The [Niri column separation preview](config/niri/README.md) (`column-gutters.kdl`, `columns-preview.sh`) is checked in as an isolated nested comparison, separate from wallpaper switching. |
+| Layout | Hyprland (scrolling layout) is the session, with compartments in [`config/hyprland/hyprland.lua`](config/hyprland/hyprland.lua): workspaces as wallpapered planes, plus the ribbon, medallion and lustre retinting. The earlier Niri configs were removed on 15 December 2026. |
 
 On 29 November 2026, the live Niri session was observed running one ChaacUX
 Waybar at the top of the screen (with `power_panel.py`, `bluetooth_panel.py`,
@@ -29,7 +29,7 @@ Overview). The active `~/.config/niri/config.kdl`, its rollback backup
   Use `kawiilwm` in commands, packages, and paths. The intent is a new
   compositor (user decision, 9 Dec 2026), recorded in
   [`docs/ideas.md`](docs/ideas.md#kawiilwm-compositor) and not scheduled.
-  Niri stays the reference setup, and no milestone depends on KawiilWM.
+  Hyprland stays the reference setup, and no milestone depends on KawiilWM.
 
 ## Waybar and Tzolk’in acceptance
 
@@ -108,8 +108,7 @@ than substituting a Git checkout.
      concept in `docs/ideas.md`).
    - **Bluetooth** lists paired BlueZ devices (read-only) with connection and
      optional battery percentage; opening either tab closes the other.
-   - 16/16 unit tests in `components/diagnostics` pass; nested preview
-     available via `sh components/diagnostics/preview.sh [--live-layout]`.
+   - 16/16 unit tests in `components/diagnostics` pass.
 2. **Power menu — implemented & integrated:**
    Checked in under [`components/diagnostics/power_panel.py`](components/diagnostics/power_panel.py)
    and [`power_actions.py`](components/diagnostics/power_actions.py), and wired
@@ -176,8 +175,7 @@ than substituting a Git checkout.
      switching. Keep Ghostty and the current Waybar configuration as the
      baseline; launcher (`fuzzel`) and notification (`mako`) themes apply only
      to tools the user already runs.
-   - **Layout separation:** Keep Niri layout changes
-     ([`config/niri/column-gutters.kdl`](config/niri/column-gutters.kdl))
-     separate from wallpaper switching. Validate candidate configs outside the
-     live config tree and require explicit approval, a backup, and a rollback
-     path before activation.
+   - **Layout separation:** Keep compositor layout changes separate from
+     wallpaper switching. Validate candidate configs outside the live config
+     tree and require explicit approval, a backup, and a rollback path before
+     activation.

@@ -1,6 +1,6 @@
 # ChaacUX on Void Linux
 
-This experimental setup runs ChaacUX’s Niri and Waybar configuration from a
+This experimental setup runs ChaacUX’s Hyprland and Waybar configuration from a
 checkout on an existing Void Linux system. Start on an x86_64 glibc guest if you
 want to try live power actions. Keep your current desktop and login method
 available. Follow the [Void installation guide][install] for the base system.
@@ -11,7 +11,7 @@ Install these packages from an administrator shell on the Void system. Review
 the XBPS transaction before accepting it.
 
 ```sh
-xbps-install -S niri Waybar ghostty fuzzel swaylock dbus elogind polkit \
+xbps-install -S hyprland waybar ghostty fuzzel swaylock dbus elogind polkit \
   python3 python3-gobject gtk+3 gtk-layer-shell librsvg
 ```
 
@@ -26,32 +26,19 @@ session and creates `XDG_RUNTIME_DIR`. [Runit services][runit],
 
 Sign in as a normal user on a local TTY and enter the ChaacUX checkout.
 `loginctl session-status` should show your local session. Run this block in a
-POSIX shell. It stages a temporary Niri config and starts one Waybar with the
-files from the checkout. The Power menu starts in preview mode, so confirming
-an item only shows preview feedback.
+POSIX shell. It validates the session config and starts Hyprland from the
+checkout. The Power menu starts in preview mode, so confirming an item only
+shows preview feedback.
 
 ```sh
-(
-  set -eu
-  export CHAACUX_ROOT="$PWD"
-  export CHAACUX_POWER_PREVIEW=1
-  stage=$(mktemp -d)
-  trap 'rm -f -- "$stage/config" "$stage/config.kdl"; rmdir -- "$stage"' EXIT
-  ln -s "$CHAACUX_ROOT/config" "$stage/config"
-  sed '/^spawn-at-startup "waybar"$/d' niri-config.candidate.kdl > "$stage/config.kdl"
-  python3 -m json.tool config/waybar/config.json >/dev/null
-  niri validate -c "$stage/config.kdl"
-  dbus-run-session -- niri -c "$stage/config.kdl" -- \
-    waybar -c "$CHAACUX_ROOT/config/waybar/config.json" \
-    -s "$CHAACUX_ROOT/config/waybar/style.css"
-)
+Hyprland --verify-config -c config/hyprland/hyprland.lua
+dbus-run-session -- env CHAACUX_ROOT="$PWD" CHAACUX_POWER_PREVIEW=1 \
+  Hyprland -c "$PWD/config/hyprland/hyprland.lua"
 ```
 
-Super+D opens Fuzzel, Super+T opens Ghostty, and Super+Shift+E quits Niri.
-Quitting returns you to the console and removes the temporary config. You can
-then return to your usual desktop. For a nested preview from an existing
-graphical session, use
-`components/diagnostics/preview.sh --live-layout`.
+Super+D opens Fuzzel, Super+T opens Ghostty, and Super+Shift+E quits
+Hyprland. Quitting returns you to the console. You can then return to your
+usual desktop.
 
 ## Verify the Power menu in a disposable guest
 
