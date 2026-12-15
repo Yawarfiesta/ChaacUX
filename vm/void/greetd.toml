@@ -1,7 +1,7 @@
-# niri-session only supports systemd and dinit; on runit start Niri directly.
+# ChaacUX's Hyprland session, wrapped so PipeWire starts without systemd.
 [terminal]
 vt = 7
 
 [default_session]
-command = "tuigreet --time --cmd 'dbus-run-session niri --session'"
+command = "tuigreet --time --cmd 'dbus-run-session /usr/local/bin/chaacux-session'"
 user = "_greeter"

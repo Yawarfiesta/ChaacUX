@@ -12,12 +12,13 @@ ChaacUX can be tried on an **existing x86_64 glibc Void Linux system** without r
 
 ### 1. Prepare Void
 
-In an administrator shell, inspect and approve the package transaction:
+Hyprland is not in Void’s official repositories. Add a community XBPS repository that carries it (the [Void preview VM](vm/void/README.md) uses [Blackhole](https://github.com/Event-Horizon-VL/blackhole-vl)), review the repository's signing key when XBPS asks, then inspect and approve the package transaction in an administrator shell:
 
 ```sh
 xbps-install -S
-xbps-install -S hyprland waybar ghostty fuzzel swaylock dbus elogind polkit \
-  python3 python3-gobject gtk+3 gtk-layer-shell librsvg
+xbps-install -S hyprland xdg-desktop-portal-hyprland Waybar ghostty fuzzel \
+  swaylock mako dbus elogind polkit python3 python3-gobject gtk+3 \
+  gtk-layer-shell librsvg
 ```
 
 Configure the system D-Bus service and elogind session support according to the [Void handbook](https://docs.voidlinux.org/config/session-management.html). Verify §XDG_RUNTIME_DIR§ exists after logging in. Preserve an existing graphical session and its login manager as a fallback. On NVIDIA hardware, follow [Void's driver instructions](https://docs.voidlinux.org/config/graphical-session/graphics-drivers/nvidia.html) separately; do not carry Fedora §akmods§ or §systemctl§ commands over to Void.

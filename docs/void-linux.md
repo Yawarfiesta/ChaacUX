@@ -7,13 +7,24 @@ available. Follow the [Void installation guide][install] for the base system.
 
 ## Prepare the desktop
 
-Install these packages from an administrator shell on the Void system. Review
-the XBPS transaction before accepting it.
+Hyprland is not in Void’s official repositories. Add a community XBPS
+repository that provides it (the [preview VM](../vm/void/README.md) uses
+[Blackhole](https://github.com/Event-Horizon-VL/blackhole-vl)), review the
+repository’s signing key when XBPS asks, then install these packages from an
+administrator shell. Review the XBPS transaction before accepting it.
 
 ```sh
-xbps-install -S hyprland waybar ghostty fuzzel swaylock dbus elogind polkit \
-  python3 python3-gobject gtk+3 gtk-layer-shell librsvg
+mkdir -p /etc/xbps.d
+printf 'repository=%s\n' "https://mirror.black-hole.dev/x86_64" > /etc/xbps.d/10-blackhole.conf
+xbps-install -S
+xbps-install -S hyprland xdg-desktop-portal-hyprland Waybar ghostty fuzzel \
+  swaylock mako dbus elogind polkit python3 python3-gobject gtk+3 \
+  gtk-layer-shell librsvg
 ```
+
+The checkout’s `config/hyprland/hyprland.lua` autostarts `awww` and Fedora’s
+`polkit-kde` agent path; [vm/void/install.sh](../vm/void/install.sh) shows a
+Void-adjusted copy that uses `swaybg` and omits the missing agent.
 
 Use the normal runit setup for the system D-Bus service (`dbus`) and polkit
 (`polkitd`). Void can start elogind through D-Bus. If `acpid` is enabled, follow

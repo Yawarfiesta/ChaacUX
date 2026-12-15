@@ -26,10 +26,12 @@ share=$scratch/source
 mkdir "$share"
 
 cd "$repo"
-cp --parents -r niri-config.candidate.kdl vm/void/{install.sh,session.kdl,greetd.toml} \
-    config/niri/terminal.kdl config/ghostty/Xibalba \
-    config/waybar/{config.json,style.css,palette.css,strip-shadow-left.svg,strip-shadow-right.svg} \
-    components/{diagnostics,tzolkin} "$share"
+cp --parents -r vm/void/{install.sh,greetd.toml,chaacux-session.sh} \
+    assets/av[0-9].svg config/ghostty/Xibalba config/fuzzel/fuzzel.ini \
+    config/hyprland/hyprland.lua config/mako/config \
+    config/waybar/{config.json,hyprland.json,style.css,palette.css,lustre.default.css,strip-shadow-left.svg,strip-shadow-right.svg} \
+    config/wallpaper/compartments/*.png \
+    components/{diagnostics,tzolkin,lustre,ribbon} "$share"
 find "$share" -name __pycache__ -prune -exec rm -r {} +
 
 accel=tcg
